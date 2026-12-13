@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rénov'SDB 3D — Chiffrage, Vidéo Chantier & Devis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Styles dédiés à l'impression propre du devis (Partie 3) */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-devis-area, #print-devis-area * {
+        visibility: visible;
+      }
+      #print-devis-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+    /* Scrollbar discrète */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast / Boîte de notification sans alert() -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Barre de navigation supérieure -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Titre -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-md">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-7 9 7v10a2 2 0 01-2 2H5a2 2 0 01-2-2V10z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 21V12h6v9" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-lg tracking-tight">Rénov'SDB <span class="text-orange-400">3D</span></h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider bg-slate-800 text-sky-300 px-2 py-0.5 rounded-full border border-slate-700">Pro Bâtiment</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Relevé terrain • Animation chantier client • Devis global</p>
+        </div>
+      </div>
+
+      <!-- Onglets des 3 Parties -->
+      <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700 w-full md:w-auto justify-between md:justify-start">
+        <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-sky-600 text-white shadow">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-bold">1</span>
+          <span>Dossier & Chiffrage</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+          <span class="w-5 h-5 rounded-full bg-white/10 text-[11px] flex items-center justify-center font-bold">2</span>
+          <span>Vidéo Animée (Client)</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-300 hover:text-white">
+          <span class="w-5 h-5 rounded-full bg-white/10 text-[11px] flex items-center justify-center font-bold">3</span>
+          <span>Devis Classique</span>
+        </button>
+      </nav>
+
+      <!-- Actions rapides -->
+      <div class="flex items-center gap-2">
+        <button onclick="loadExampleData()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-amber-300 transition flex items-center gap-1.5" title="Recharger le scénario complet de démonstration">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          <span>Exemple complet</span>
+        </button>
+        <button onclick="resetAllData()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700 text-xs font-medium text-slate-300 hover:text-rose-300 transition">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bandeau récapitulatif permanent sous le header -->
+  <div class="bg-white border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Client :</span>
+          <span id="banner-client" class="font-bold text-slate-800">M. & Mme Lefèvre</span>
+        </div>
+        <span class="text-slate-300">|</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Pièce :</span>
+          <span id="banner-dims" class="font-semibold text-sky-700">2.10 × 2.60 × 2.50 m (5.46 m²)</span>
+        </div>
+        <span class="text-slate-300 hidden md:inline">|</span>
+        <div class="hidden md:flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Durée estimée :</span>
+          <span id="banner-hours" class="font-semibold text-slate-700">68 h (8.5 j)</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="bg-slate-100 px-3 py-1 rounded-lg border border-slate-200">
+          <span class="text-slate-500">Total HT :</span>
+          <span id="banner-total-ht" class="font-bold text-slate-900 ml-1">0,00 €</span>
+        </div>
+        <div class="bg-orange-50 px-3 py-1 rounded-lg border border-orange-200">
+          <span class="text-orange-700 font-medium">Total TTC :</span>
+          <span id="banner-total-ttc" class="font-extrabold text-orange-600 ml-1">0,00 €</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- PARTIE 1 : DOSSIER CHANTIER & CHIFFRAGE                               -->
+    <!-- ===================================================================== -->
+    <section id="section-1" class="space-y-6">
+
+      <!-- Ligne 1 : Coordonnées Client + Cotes réelles de la salle de bain -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Bloc Coordonnées Client & Chantier -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">A</div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Coordonnées Client & Paramètres Devis</h2>
+              <p class="text-xs text-slate-500">Informations reprises automatiquement sur le devis final</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nom du client *</label>
+              <input type="text" id="client-name" oninput="syncStateFromInputs()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Ex: M. Jean Dupont" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Téléphone</label>
+              <input type="text" id="client-phone" oninput="syncStateFromInputs()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="06 12 34 56 78" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse du chantier *</label>
+              <input type="text" id="client-address" oninput="syncStateFromInputs()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Ex: 14 rue des Lilas, 75011 Paris - 3e étage" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Email client</label>
+              <input type="email" id="client-email" oninput="syncStateFromInputs()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="client@email.fr" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Date du devis</label>
+                <input type="date" id="devis-date" oninput="syncStateFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Taux TVA</label>
+                <select id="tva-rate" onchange="syncStateFromInputs()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="10">10 % (Rénovation)</option>
+                  <option value="20">20 % (Standard)</option>
+                  <option value="5.5">5,5 % (Énergie)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloc Cotes Réelles de la Salle de Bain -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">B</div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Cotes Réelles de la Pièce</h2>
+                <p class="text-xs text-slate-500">Génère le volume 3D aux proportions exactes</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mb-5">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Largeur (m)</label>
+                <input type="number" step="0.05" min="1" max="10" id="dim-width" oninput="syncStateFromInputs()" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Longueur (m)</label>
+                <input type="number" step="0.05" min="1" max="10" id="dim-length" oninput="syncStateFromInputs()" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Hauteur HSP (m)</label>
+                <input type="number" step="0.05" min="1.8" max="4.5" id="dim-height" oninput="syncStateFromInputs()" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Calculs automatiques des métrés -->
+          <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-xl p-4 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase font-semibold">Surface Sol</div>
+              <div id="calc-floor-area" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-0.5">5.46 m²</div>
+            </div>
+            <div class="border-x border-slate-700">
+              <div class="text-[11px] text-slate-400 uppercase font-semibold">Surface Murs</div>
+              <div id="calc-wall-area" class="text-lg sm:text-xl font-extrabold text-orange-400 mt-0.5">23.50 m²</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase font-semibold">Volume</div>
+              <div id="calc-volume" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-0.5">13.65 m³</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ligne 2 : Photos de l'existant (4 angles) + Éléments de finition (Photos catalogue) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Photos sous les 4 angles -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">C</div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Photos de l'Existant (4 Angles)</h2>
+                <p class="text-xs text-slate-500">Relevé visuel avant démolition (affiché sous la vidéo client)</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="before-photos-grid" class="grid grid-cols-2 gap-3.5">
+            <!-- Généré dynamiquement par JS -->
+          </div>
+        </div>
+
+        <!-- Éléments de finition choisis -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">D</div>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900">Éléments de Finition (Photos Catalogue)</h2>
+                <p class="text-xs text-slate-500">Matériaux et équipements validés avec le client</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="finish-photos-grid" class="grid grid-cols-2 gap-3.5">
+            <!-- Généré dynamiquement par JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Ligne 3 : Corps de métier & Tâches détaillées -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">E</div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Corps de Métier & Tâches Chronologiques</h2>
+              <p class="text-xs text-slate-500">Chaque tâche pilote une étape de l'animation 3D et s'additionne dans le devis</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="addTrade()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+              <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              <span>Ajouter un corps de métier</span>
+            </button>
+            <button onclick="switchTab(2)" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md">
+              <span>Générer la Vidéo Client</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Liste dynamique des corps de métier -->
+        <div id="trades-container" class="space-y-6">
+          <!-- Généré dynamiquement par JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PARTIE 2 : VIDÉO ANIMÉE DU CHANTIER (PRÉSENTATION CLIENT)             -->
+    <!-- ===================================================================== -->
+    <section id="section-2" class="hidden space-y-6">
+
+      <!-- Conteneur principal lecteur vidéo (supporte le plein écran) -->
+      <div id="video-stage-wrapper" class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden flex flex-col">
+
+        <!-- Barre supérieure du lecteur -->
+        <div class="bg-slate-950/90 px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+            <h2 class="text-white font-bold text-sm sm:text-base">Simulation Animée des Travaux — <span id="video-client-title" class="text-sky-400">Salle de Bain</span></h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Sélecteur de vitesse -->
+            <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
+              <button onclick="setPlaybackSpeed(1)" id="speed-1" class="speed-btn px-2.5 py-1 rounded-md font-semibold bg-sky-600 text-white">1x</button>
+              <button onclick="setPlaybackSpeed(1.5)" id="speed-1.5" class="speed-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:text-white">1.5x</button>
+              <button onclick="setPlaybackSpeed(2)" id="speed-2" class="speed-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:text-white">2x</button>
+            </div>
+
+            <!-- Enregistrer vidéo WebM -->
+            <button onclick="toggleVideoRecording()" id="btn-record-video" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow">
+              <span id="record-dot" class="w-2 h-2 rounded-full bg-white"></span>
+              <span id="record-label">Enregistrer vidéo (.webm)</span>
+            </button>
+
+            <!-- Plein écran client -->
+            <button onclick="toggleFullscreenVideo()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
+              <span>Mode Plein Écran Client</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone Canvas 2D Isométrique Style Dessin Animé + HUD Incrusté -->
+        <div id="canvas-container" class="relative w-full bg-gradient-to-b from-sky-100 via-slate-100 to-slate-200 select-none" style="min-height: 460px; height: 62vh; max-height: 680px;">
+          <canvas id="renovation-canvas" class="w-full h-full block"></canvas>
+
+          <!-- HUD INCRUSTÉ EN HAUT À DROITE : COMPTEUR CHANTIER EN DIRECT -->
+          <div class="absolute top-3 right-3 sm:top-4 sm:right-4 w-64 sm:w-80 bg-slate-900/92 backdrop-blur-md text-white rounded-2xl border-2 border-slate-700 shadow-2xl p-3.5 sm:p-4 pointer-events-none">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Suivi Chantier & Coûts</span>
+              <span id="hud-step-badge" class="text-xs font-bold bg-sky-600 px-2 py-0.5 rounded-full">Étape 1 / 12</span>
+            </div>
+
+            <div class="mb-2.5">
+              <div id="hud-trade-name" class="text-[11px] font-semibold text-sky-300 uppercase tracking-wide">1. Démolition & Curage</div>
+              <div id="hud-task-name" class="text-sm sm:text-base font-extrabold text-white leading-snug mt-0.5">Dépose carrelage mural et sol</div>
+            </div>
+
+            <!-- Détail de l'étape active -->
+            <div class="bg-slate-800/90 rounded-xl p-2.5 mb-2.5 border border-slate-700/80 space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Temps étape :</span>
+                <span id="hud-step-time" class="font-bold text-amber-300">8 h (1.0 j)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Main-d'œuvre étape :</span>
+                <span id="hud-step-mo" class="font-semibold text-slate-200">440,00 € HT</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Matériel / bennes étape :</span>
+                <span id="hud-step-mat" class="font-semibold text-slate-200">180,00 € HT</span>
+              </div>
+            </div>
+
+            <!-- Cumul progressif du chantier -->
+            <div class="space-y-1 text-xs border-t border-slate-700 pt-2">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Temps cumulé :</span>
+                <span id="hud-cumul-time" class="font-bold text-white">8 h (1.0 j)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Cumul Main-d'œuvre :</span>
+                <span id="hud-cumul-mo" class="font-semibold text-sky-300">440,00 €</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Cumul Matériel :</span>
+                <span id="hud-cumul-mat" class="font-semibold text-emerald-300">180,00 €</span>
+              </div>
+              <div class="flex justify-between items-center bg-gradient-to-r from-orange-500/20 to-amber-500/20 border border-orange-500/40 rounded-lg px-2.5 py-1.5 mt-1.5">
+                <span class="font-bold text-orange-200">TOTAL CHANTIER HT :</span>
+                <span id="hud-cumul-total" class="text-sm sm:text-base font-extrabold text-orange-400">620,00 €</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Légende cotes en bas à gauche -->
+          <div class="hidden sm:flex absolute bottom-3 left-3 bg-white/90 backdrop-blur border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm items-center gap-3 pointer-events-none">
+            <span>📐 Cotes réelles : <strong id="hud-dims-label">2.10m × 2.60m × 2.50m</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>Style maquette dessin animé</span>
+          </div>
+        </div>
+
+        <!-- Barre de progression cliquable par étape -->
+        <div class="bg-slate-900 px-4 pt-3 pb-2 border-t border-slate-800">
+          <div id="timeline-segments" class="flex items-center gap-1 w-full h-3 cursor-pointer" title="Cliquer sur une étape pour y accéder directement">
+            <!-- Segments générés dynamiquement par JS -->
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+            <span>Début : État existant</span>
+            <span id="timeline-progress-label" class="text-slate-200 font-semibold">Étape 1 sur 12</span>
+            <span>Fin : Salle de bain livrée</span>
+          </div>
+        </div>
+
+        <!-- Contrôles de lecture vidéo -->
+        <div class="bg-slate-950 px-4 py-3 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="restartAnimation()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Recommencer depuis le début">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
+            <span>Recommencer</span>
+          </button>
+
+          <button onclick="prevStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+            <span>Précédent</span>
+          </button>
+
+          <button onclick="togglePlayPause()" id="btn-play-pause" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-sm font-extrabold transition flex items-center gap-2 shadow-lg">
+            <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" /></svg>
+            <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+            <span id="label-play-pause">Lancer la vidéo</span>
+          </button>
+
+          <button onclick="nextStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1">
+            <span>Suivant</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+
+          <button onclick="switchTab(3)" class="ml-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+            <span>Voir le Devis Détaillé</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bandeau comparatif sous le lecteur : Photos Avant Travaux vs Éléments de Finition -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span>Photos Avant Travaux (Existant constaté)</span>
+          </h3>
+          <div id="video-before-strip" class="grid grid-cols-4 gap-2.5">
+            <!-- Généré par JS -->
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Éléments de Finition Retenus (Projet final)</span>
+          </h3>
+          <div id="video-finish-strip" class="grid grid-cols-4 gap-2.5">
+            <!-- Généré par JS -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PARTIE 3 : DEVIS GLOBAL CLASSIQUE PRÊT À IMPRIMER                     -->
+    <!-- ===================================================================== -->
+    <section id="section-3" class="hidden space-y-5">
+
+      <!-- Barre d'actions devis -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Devis Détaillé par Corps de Métier</h2>
+          <p class="text-xs text-slate-500">Document prêt à imprimer ou enregistrer en PDF pour signature client</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="switchTab(2)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+            ← Retour à la vidéo
+          </button>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+            <span>Imprimer / Exporter PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feuille de Devis A4 -->
+      <div id="print-devis-area" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-10 max-w-5xl mx-auto">
+
+        <!-- En-tête Entreprise & Client -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-8 border-b-2 border-slate-800">
+          <!-- Entreprise (modifiable directement) -->
+          <div class="space-y-1.5">
+            <div class="inline-block bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded mb-1">Entreprise Générale du Bâtiment</div>
+            <input type="text" id="company-name" value="ARTISAN RÉNOV' HABITAT SARL" oninput="syncCompanyInputs()" class="block w-full font-extrabold text-xl text-slate-900 border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none" />
+            <input type="text" id="company-address" value="28 Avenue de la République, 75011 Paris" oninput="syncCompanyInputs()" class="block w-full text-sm text-slate-600 border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none" />
+            <input type="text" id="company-contact" value="Tél : 01 48 00 12 34 • contact@artisan-renov.fr" oninput="syncCompanyInputs()" class="block w-full text-sm text-slate-600 border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none" />
+            <input type="text" id="company-siret" value="SIRET : 812 456 789 00014 • Garantie Décennale AXA" oninput="syncCompanyInputs()" class="block w-full text-xs text-slate-500 border-b border-transparent hover:border-slate-300 focus:border-sky-500 focus:outline-none" />
+          </div>
+
+          <!-- Encadré Client & Référence Devis -->
+          <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+              <div>
+                <span class="text-xs font-bold uppercase text-sky-700">DEVIS N° <span id="devis-number">2026-SDB-014</span></span>
+                <div class="text-xs text-slate-500">Date : <span id="devis-print-date" class="font-semibold text-slate-700">08/12/2026</span></div>
+              </div>
+              <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">Validité : 30 jours</span>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase font-bold text-slate-400 mb-0.5">Client / Maître d'ouvrage</div>
+              <div id="devis-client-name" class="font-extrabold text-base text-slate-900">M. & Mme Lefèvre</div>
+              <div id="devis-client-address" class="text-sm text-slate-700 mt-0.5">14 rue des Lilas, 75011 Paris</div>
+              <div id="devis-client-contact" class="text-xs text-slate-500 mt-1">Tél : 06 12 34 56 78 • lefevre@email.fr</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Objet du devis & Caractéristiques techniques de la pièce -->
+        <div class="my-6 bg-sky-50/70 border border-sky-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase text-sky-800">Objet des travaux</div>
+            <div class="text-sm sm:text-base font-extrabold text-slate-900">Rénovation complète d'une salle de bain (tous corps d'état)</div>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs">
+            <div class="bg-white px-3 py-1.5 rounded-lg border border-sky-200">
+              <span class="text-slate-500">Dimensions :</span>
+              <strong id="devis-dims" class="text-slate-900">2.10 × 2.60 × 2.50 m</strong>
+            </div>
+            <div class="bg-white px-3 py-1.5 rounded-lg border border-sky-200">
+              <span class="text-slate-500">Surface sol :</span>
+              <strong id="devis-floor" class="text-slate-900">5.46 m²</strong>
+            </div>
+            <div class="bg-white px-3 py-1.5 rounded-lg border border-sky-200">
+              <span class="text-slate-500">Surface murs :</span>
+              <strong id="devis-walls" class="text-slate-900">23.50 m²</strong>
+            </div>
+            <div class="bg-white px-3 py-1.5 rounded-lg border border-sky-200">
+              <span class="text-slate-500">Durée globale :</span>
+              <strong id="devis-duration" class="text-slate-900">68 h</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tableau détaillé Corps de métier par Corps de métier -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase">
+                <th class="py-3 px-3.5 rounded-tl-lg">Désignation des prestations</th>
+                <th class="py-3 px-2.5 text-center w-24">Durée est.</th>
+                <th class="py-3 px-3 text-right w-32">Main-d'œuvre HT</th>
+                <th class="py-3 px-3 text-right w-32">Matériel HT</th>
+                <th class="py-3 px-3.5 text-right w-32 rounded-tr-lg">Total HT</th>
+              </tr>
+            </thead>
+            <tbody id="devis-table-body" class="divide-y divide-slate-200">
+              <!-- Généré dynamiquement par JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Récapitulatif financier & Signature -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <!-- Conditions & Bon pour accord -->
+          <div class="md:col-span-7 space-y-4 text-xs text-slate-600">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-800">Conditions de règlement & exécution :</div>
+              <p>• Acompte de <strong>30 %</strong> à la commande pour approvisionnement des matériaux.</p>
+              <p>• Situation intermédiaire de <strong>40 %</strong> à la fin de la pose des réseaux et du carrelage.</p>
+              <p>• Solde de <strong>30 %</strong> à la réception des travaux sans réserve.</p>
+              <p>• Assurance responsabilité civile professionnelle et garantie décennale incluses.</p>
+            </div>
+
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 h-32 flex flex-col justify-between">
+              <div class="font-bold text-slate-800">Bon pour accord — Date et signature du client (précédée de la mention « Lu et approuvé ») :</div>
+              <div class="text-slate-400 italic">Signature :</div>
+            </div>
+          </div>
+
+          <!-- Totaux Financiers -->
+          <div class="md:col-span-5 bg-slate-900 text-white rounded-2xl p-5 space-y-2.5">
+            <div class="flex justify-between text-xs text-slate-300">
+              <span>Total Main-d'œuvre HT :</span>
+              <span id="devis-total-mo" class="font-semibold text-white">0,00 €</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-300 pb-2 border-b border-slate-700">
+              <span>Total Fournitures & Matériel HT :</span>
+              <span id="devis-total-mat" class="font-semibold text-white">0,00 €</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold pt-1">
+              <span>TOTAL GÉNÉRAL HT :</span>
+              <span id="devis-total-ht" class="text-sky-400">0,00 €</span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-300">
+              <span>TVA (<span id="devis-tva-label">10</span> %) :</span>
+              <span id="devis-total-tva" class="font-semibold text-white">0,00 €</span>
+            </div>
+            <div class="flex justify-between items-center bg-gradient-to-r from-orange-500 to-amber-600 rounded-xl px-4 py-3 mt-2">
+              <span class="font-extrabold text-sm uppercase">Net à payer TTC :</span>
+              <span id="devis-total-ttc" class="text-xl font-extrabold">0,00 €</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. MODÈLE DE DONNÉES ET ÉTAT GLOBAL DE L'APPLICATION
+    // =========================================================================
+    const ACTION_TYPES = [
+      { value: 'demolition', label: '🔨 Démolition / Dépose (carrelage, sanitaires)' },
+      { value: 'grattage', label: '🪒 Grattage peinture & dépose anciens tuyaux' },
+      { value: 'ragreage', label: '🪣 Ragréage sol & ponçage des murs' },
+      { value: 'peinture', label: '🖌️ Enduit & peinture murs / plafond' },
+      { value: 'tuyaux', label: '🔧 Pose canalisations PER & évacuations' },
+      { value: 'receveur', label: '🚿 Pose receveur de douche extra-plat' },
+      { value: 'carrelage', label: '🧱 Pose carrelage sol & faïence murale' },
+      { value: 'equipements', label: '✨ Pose paroi, colonne, vasque, miroir, sèche-serviette' }
+    ];
+
+    function getDefaultExampleState() {
+      const today = new Date().toISOString().split('T')[0];
+      return {
+        client: {
+          name: 'M. & Mme Lefèvre',
+          phone: '06 12 34 56 78',
+          address: '14 rue des Lilas, 75011 Paris (3e étage)',
+          email: 'famille.lefevre@email.fr',
+          date: today,
+          tvaRate: 10
+        },
+        dimensions: {
+          width: 2.10,
+          length: 2.60,
+          height: 2.50
+        },
+        beforePhotos: [
+          { id: 'b1', label: 'Angle 1 : Vue entrée / baignoire', dataUrl: null },
+          { id: 'b2', label: 'Angle 2 : Mur vasque / miroir', dataUrl: null },
+          { id: 'b3', label: 'Angle 3 : Plomberie / évacuations', dataUrl: null },
+          { id: 'b4', label: 'Angle 4 : Plafond / murs opposés', dataUrl: null }
+        ],
+        finishPhotos: [
+          { id: 'f1', label: 'Carrelage sol & faïence murale', dataUrl: null },
+          { id: 'f2', label: 'Receveur extra-plat & paroi vitrée', dataUrl: null },
+          { id: 'f3', label: 'Meuble vasque suspendu & miroir LED', dataUrl: null },
+          { id: 'f4', label: 'Colonne douche noire & sèche-serviette', dataUrl: null }
+        ],
+        trades: [
+          {
+            id: 'tr1',
+            name: '1. Démolition, Curage & Préparation',
+            tasks: [
+              { id: 't1', title: 'Dépose complète du carrelage mural et au sol + évacuation gravats', hours: 8, moCost: 440, matCost: 160, action: 'demolition' },
+              { id: 't2', title: 'Démontage ancienne baignoire, meuble vasque et anciens tuyaux', hours: 5, moCost: 275, matCost: 60, action: 'demolition' },
+              { id: 't3', title: 'Grattage des anciennes peintures cloquées au plafond et murs', hours: 5, moCost: 260, matCost: 45, action: 'grattage' }
+            ]
+          },
+          {
+            id: 'tr2',
+            name: '2. Maçonnerie & Préparation des Supports',
+            tasks: [
+              { id: 't4', title: 'Ragréage fibré P3 du sol et ponçage général des parois', hours: 6, moCost: 330, matCost: 190, action: 'ragreage' },
+              { id: 't5', title: 'Application enduit de lissage, sous-couche et 2 couches peinture hydrofuge', hours: 8, moCost: 420, matCost: 175, action: 'peinture' }
+            ]
+          },
+          {
+            id: 'tr3',
+            name: '3. Plomberie & Réseaux Sanitaires',
+            tasks: [
+              { id: 't6', title: 'Passage nouvelles canalisations PER gainées (eau chaude/froide) et évacuations PVC Ø40/50', hours: 9, moCost: 540, matCost: 340, action: 'tuyaux' },
+              { id: 't7', title: 'Pose et mise à niveau du bac à douche extra-plat 120×90 + bonde grand débit + SPEC étanchéité', hours: 5, moCost: 300, matCost: 490, action: 'receveur' }
+            ]
+          },
+          {
+            id: 'tr4',
+            name: '4. Carrelage & Faïence',
+            tasks: [
+              { id: 't8', title: 'Pose grès cérame au sol et faïence toute hauteur douche + joints hydrofuges', hours: 14, moCost: 770, matCost: 680, action: 'carrelage' }
+            ]
+          },
+          {
+            id: 'tr5',
+            name: '5. Équipements Finaux & Électricité',
+            tasks: [
+              { id: 't9', title: 'Pose paroi de douche verre sécurit, colonne thermostatique, meuble vasque, miroir LED, applique, interrupteur et sèche-serviette', hours: 8, moCost: 480, matCost: 1490, action: 'equipements' }
+            ]
+          }
+        ]
+      };
+    }
+
+    let appState = getDefaultExampleState();
+    let currentTab = 1;
+
+    // État du lecteur vidéo / animation
+    let animState = {
+      isPlaying: false,
+      currentStepIndex: 0, // 0 à flatTasks.length - 1
+      stepProgress: 0,     // 0.0 à 1.0 au sein de l'étape active
+      speed: 1,
+      lastTimestamp: 0,
+      particles: []
+    };
+
+    // Enregistrement vidéo WebM
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+
+    // =========================================================================
+    // 2. UTILITAIRES DE FORMATAGE & NOTIFICATIONS
+    // =========================================================================
+    function formatEuro(val) {
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(val) || 0);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-400'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function getFlatTasks() {
+      const list = [];
+      appState.trades.forEach((trade, tIdx) => {
+        trade.tasks.forEach((task) => {
+          list.push({
+            ...task,
+            tradeId: trade.id,
+            tradeName: trade.name,
+            tradeIndex: tIdx
+          });
+        });
+      });
+      return list;
+    }
+
+    function computeTotals() {
+      let totalHours = 0;
+      let totalMo = 0;
+      let totalMat = 0;
+      appState.trades.forEach(tr => {
+        tr.tasks.forEach(t => {
+          totalHours += Number(t.hours) || 0;
+          totalMo += Number(t.moCost) || 0;
+          totalMat += Number(t.matCost) || 0;
+        });
+      });
+      const totalHt = totalMo + totalMat;
+      const tvaAmount = totalHt * ((Number(appState.client.tvaRate) || 10) / 100);
+      const totalTtc = totalHt + tvaAmount;
+      return { totalHours, totalMo, totalMat, totalHt, tvaAmount, totalTtc };
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION ENTRE LES 3 ONGLETS
+    // =========================================================================
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      [1, 2, 3].forEach(n => {
+        const sec = document.getElementById(`section-${n}`);
+        const btn = document.getElementById(`tab-btn-${n}`);
+        if (n === tabNum) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-sky-600', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-300');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-sky-600', 'text-white', 'shadow');
+          btn.classList.add('text-slate-300');
+        }
+      });
+
+      if (tabNum === 2) {
+        resizeCanvas();
+        renderVideoPhotoStrips();
+        buildTimelineSegments();
+        updateHud();
+        drawScene();
+      } else {
+        animState.isPlaying = false;
+        updatePlayPauseButton();
+      }
+
+      if (tabNum === 3) {
+        renderDevis();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. RENDU & SYNCHRONISATION PARTIE 1 (SAISIE DONNÉES)
+    // =========================================================================
+    function populateInputsFromState() {
+      document.getElementById('client-name').value = appState.client.name;
+      document.getElementById('client-phone').value = appState.client.phone;
+      document.getElementById('client-address').value = appState.client.address;
+      document.getElementById('client-email').value = appState.client.email;
+      document.getElementById('devis-date').value = appState.client.date;
+      document.getElementById('tva-rate').value = String(appState.client.tvaRate);
+
+      document.getElementById('dim-width').value = appState.dimensions.width;
+      document.getElementById('dim-length').value = appState.dimensions.length;
+      document.getElementById('dim-height').value = appState.dimensions.height;
+
+      renderPhotoSlots('before-photos-grid', appState.beforePhotos, 'before');
+      renderPhotoSlots('finish-photos-grid', appState.finishPhotos, 'finish');
+      renderTradesEditor();
+      updateMetricsAndBanner();
+    }
+
+    function syncStateFromInputs() {
+      appState.client.name = document.getElementById('client-name').value;
+      appState.client.phone = document.getElementById('client-phone').value;
+      appState.client.address = document.getElementById('client-address').value;
+      appState.client.email = document.getElementById('client-email').value;
+      appState.client.date = document.getElementById('devis-date').value;
+      appState.client.tvaRate = parseFloat(document.getElementById('tva-rate').value) || 10;
+
+      appState.dimensions.width = Math.max(1, parseFloat(document.getElementById('dim-width').value) || 2.1);
+      appState.dimensions.length = Math.max(1, parseFloat(document.getElementById('dim-length').value) || 2.6);
+      appState.dimensions.height = Math.max(1.8, parseFloat(document.getElementById('dim-height').value) || 2.5);
+
+      updateMetricsAndBanner();
+    }
+
+    function updateMetricsAndBanner() {
+      const { width, length, height } = appState.dimensions;
+      const floorArea = width * length;
+      const wallArea = 2 * (width + length) * height;
+      const volume = floorArea * height;
+
+      document.getElementById('calc-floor-area').textContent = `${floorArea.toFixed(2)} m²`;
+      document.getElementById('calc-wall-area').textContent = `${wallArea.toFixed(2)} m²`;
+      document.getElementById('calc-volume').textContent = `${volume.toFixed(2)} m³`;
+
+      const totals = computeTotals();
+      const days = (totals.totalHours / 8).toFixed(1);
+
+      document.getElementById('banner-client').textContent = appState.client.name || 'Client non renseigné';
+      document.getElementById('banner-dims').textContent = `${width.toFixed(2)} × ${length.toFixed(2)} × ${height.toFixed(2)} m (${floorArea.toFixed(2)} m²)`;
+      document.getElementById('banner-hours').textContent = `${totals.totalHours} h (${days} j)`;
+      document.getElementById('banner-total-ht').textContent = formatEuro(totals.totalHt);
+      document.getElementById('banner-total-ttc').textContent = formatEuro(totals.totalTtc);
+      document.getElementById('video-client-title').textContent = `${appState.client.name || 'Client'} (${floorArea.toFixed(2)} m²)`;
+    }
+
+    function renderPhotoSlots(containerId, photoArray, category) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      photoArray.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'border border-slate-200 rounded-xl p-2.5 bg-slate-50 flex flex-col justify-between gap-2';
+
+        const previewHtml = item.dataUrl
+          ? `<div class="relative h-28 rounded-lg overflow-hidden bg-slate-200 group">
+               <img src="${item.dataUrl}" alt="${item.label}" class="w-full h-full object-cover" />
+               <button onclick="removePhoto('${category}', ${idx})" class="absolute top-1.5 right-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg p-1.5 shadow opacity-90 hover:opacity-100 transition" title="Supprimer la photo">
+                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+               </button>
+             </div>`
+          : `<label class="h-28 rounded-lg border-2 border-dashed border-slate-300 hover:border-sky-500 bg-white hover:bg-sky-50/40 transition cursor-pointer flex flex-col items-center justify-center text-center p-2">
+               <svg class="w-6 h-6 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+               <span class="text-[11px] font-semibold text-slate-600">Importer une photo</span>
+               <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, '${category}', ${idx})" />
+             </label>`;
+
+        const labelInput = category === 'finish'
+          ? `<input type="text" value="${item.label.replace(/"/g, '&quot;')}" oninput="updatePhotoLabel('${category}', ${idx}, this.value)" class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500" />`
+          : `<div class="text-xs font-semibold text-slate-700 truncate" title="${item.label}">${item.label}</div>`;
+
+        card.innerHTML = `${previewHtml}${labelInput}`;
+        container.appendChild(card);
+      });
+    }
+
+    function handlePhotoUpload(event, category, idx) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (category === 'before') {
+          appState.beforePhotos[idx].dataUrl = e.target.result;
+          renderPhotoSlots('before-photos-grid', appState.beforePhotos, 'before');
+        } else {
+          appState.finishPhotos[idx].dataUrl = e.target.result;
+          renderPhotoSlots('finish-photos-grid', appState.finishPhotos, 'finish');
+        }
+        showToast('Photo ajoutée au dossier chantier', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(category, idx) {
+      if (category === 'before') {
+        appState.beforePhotos[idx].dataUrl = null;
+        renderPhotoSlots('before-photos-grid', appState.beforePhotos, 'before');
+      } else {
+        appState.finishPhotos[idx].dataUrl = null;
+        renderPhotoSlots('finish-photos-grid', appState.finishPhotos, 'finish');
+      }
+    }
+
+    function updatePhotoLabel(category, idx, value) {
+      if (category === 'finish') {
+        appState.finishPhotos[idx].label = value;
+      }
+    }
+
+    // Éditeur dynamique des corps de métier et tâches
+    function renderTradesEditor() {
+      const container = document.getElementById('trades-container');
+      container.innerHTML = '';
+
+      appState.trades.forEach((trade, tIdx) => {
+        let tradeMo = 0, tradeMat = 0, tradeHours = 0;
+        trade.tasks.forEach(t => {
+          tradeHours += Number(t.hours) || 0;
+          tradeMo += Number(t.moCost) || 0;
+          tradeMat += Number(t.matCost) || 0;
+        });
+
+        const tradeCard = document.createElement('div');
+        tradeCard.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/60';
+
+        let tasksRowsHtml = '';
+        trade.tasks.forEach((task, kIdx) => {
+          const lineTotal = (Number(task.moCost) || 0) + (Number(task.matCost) || 0);
+          const optionsHtml = ACTION_TYPES.map(opt =>
+            `<option value="${opt.value}" ${task.action === opt.value ? 'selected' : ''}>${opt.label}</option>`
+          ).join('');
+
+          tasksRowsHtml += `
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center shadow-xs">
+              <div class="lg:col-span-4">
+                <label class="block lg:hidden text-[11px] font-bold text-slate-400 mb-1">Intitulé de la tâche</label>
+                <input type="text" value="${task.title.replace(/"/g, '&quot;')}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'title', this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block lg:hidden text-[11px] font-bold text-slate-400 mb-1">Animation 3D associée</label>
+                <select onchange="updateTaskField(${tIdx}, ${kIdx}, 'action', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  ${optionsHtml}
+                </select>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 lg:col-span-4">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Heures</label>
+                  <input type="number" step="0.5" min="0.5" value="${task.hours}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'hours', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-semibold text-slate-800 text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">M.O. (€ HT)</label>
+                  <input type="number" step="10" min="0" value="${task.moCost}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'moCost', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-semibold text-sky-700 text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Matériel (€)</label>
+                  <input type="number" step="10" min="0" value="${task.matCost}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'matCost', this.value)" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-semibold text-emerald-700 text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+              </div>
+
+              <div class="lg:col-span-1 flex items-center justify-between lg:justify-end gap-2">
+                <span class="text-xs font-extrabold text-slate-800 whitespace-nowrap">${formatEuro(lineTotal)}</span>
+                <button onclick="removeTask(${tIdx}, ${kIdx})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Supprimer cette tâche">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        });
+
+        tradeCard.innerHTML = `
+          <div class="bg-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-1 min-w-[240px]">
+              <span class="w-6 h-6 rounded-lg bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center">${tIdx + 1}</span>
+              <input type="text" value="${trade.name.replace(/"/g, '&quot;')}" oninput="updateTradeName(${tIdx}, this.value)" class="bg-slate-700/80 border border-slate-600 rounded-lg px-3 py-1 text-sm font-bold text-white w-full max-w-md focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            </div>
+
+            <div class="flex items-center gap-3 text-xs">
+              <span class="bg-slate-700 px-2.5 py-1 rounded-lg text-slate-200 font-semibold">${tradeHours} h</span>
+              <span class="bg-sky-900/80 border border-sky-700 px-2.5 py-1 rounded-lg text-sky-200 font-bold">Sous-total : ${formatEuro(tradeMo + tradeMat)} HT</span>
+              <button onclick="removeTrade(${tIdx})" class="p-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-slate-300 hover:text-white transition" title="Supprimer ce corps de métier">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-2.5">
+            ${tasksRowsHtml}
+            <div class="pt-1">
+              <button onclick="addTask(${tIdx})" class="px-3.5 py-2 rounded-xl border border-dashed border-slate-300 hover:border-sky-500 bg-white hover:bg-sky-50 text-sky-700 text-xs font-bold transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                <span>Ajouter une tâche à ce corps de métier</span>
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(tradeCard);
+      });
+    }
+
+    function updateTradeName(tIdx, val) {
+      appState.trades[tIdx].name = val;
+    }
+
+    function updateTaskField(tIdx, kIdx, field, val) {
+      if (field === 'hours' || field === 'moCost' || field === 'matCost') {
+        appState.trades[tIdx].tasks[kIdx][field] = parseFloat(val) || 0;
+        renderTradesEditor();
+      } else {
+        appState.trades[tIdx].tasks[kIdx][field] = val;
+      }
+      updateMetricsAndBanner();
+    }
+
+    function addTrade() {
+      const nextNum = appState.trades.length + 1;
+      appState.trades.push({
+        id: 'tr_' + Date.now(),
+        name: `${nextNum}. Nouveau corps de métier`,
+        tasks: [
+          { id: 't_' + Date.now(), title: 'Nouvelle prestation', hours: 4, moCost: 220, matCost: 100, action: 'equipements' }
+        ]
+      });
+      renderTradesEditor();
+      updateMetricsAndBanner();
+      showToast('Corps de métier ajouté', 'success');
+    }
+
+    function removeTrade(tIdx) {
+      if (appState.trades.length <= 1) {
+        showToast('Conservez au moins un corps de métier', 'warning');
+        return;
+      }
+      appState.trades.splice(tIdx, 1);
+      renderTradesEditor();
+      updateMetricsAndBanner();
+    }
+
+    function addTask(tIdx) {
+      appState.trades[tIdx].tasks.push({
+        id: 't_' + Date.now(),
+        title: 'Nouvelle tâche détaillée',
+        hours: 3,
+        moCost: 165,
+        matCost: 80,
+        action: 'carrelage'
+      });
+      renderTradesEditor();
+      updateMetricsAndBanner();
+    }
+
+    function removeTask(tIdx, kIdx) {
+      if (appState.trades[tIdx].tasks.length <= 1) {
+        showToast('Un corps de métier doit contenir au moins une tâche', 'warning');
+        return;
+      }
+      appState.trades[tIdx].tasks.splice(kIdx, 1);
+      renderTradesEditor();
+      updateMetricsAndBanner();
+    }
+
+    function loadExampleData() {
+      appState = getDefaultExampleState();
+      animState.currentStepIndex = 0;
+      animState.stepProgress = 0;
+      animState.isPlaying = false;
+      populateInputsFromState();
+      if (currentTab === 2) {
+        buildTimelineSegments();
+        updateHud();
+        drawScene();
+      } else if (currentTab === 3) {
+        renderDevis();
+      }
+      showToast('Exemple complet de rénovation SDB rechargé', 'success');
+    }
+
+    function resetAllData() {
+      const today = new Date().toISOString().split('T')[0];
+      appState = {
+        client: { name: '', phone: '', address: '', email: '', date: today, tvaRate: 10 },
+        dimensions: { width: 2.00, length: 2.50, height: 2.50 },
+        beforePhotos: [
+          { id: 'b1', label: 'Angle 1 : Vue entrée / douche', dataUrl: null },
+          { id: 'b2', label: 'Angle 2 : Mur vasque / miroir', dataUrl: null },
+          { id: 'b3', label: 'Angle 3 : Plomberie / évacuations', dataUrl: null },
+          { id: 'b4', label: 'Angle 4 : Plafond / murs opposés', dataUrl: null }
+        ],
+        finishPhotos: [
+          { id: 'f1', label: 'Carrelage sol / mur', dataUrl: null },
+          { id: 'f2', label: 'Receveur & paroi', dataUrl: null },
+          { id: 'f3', label: 'Meuble vasque & miroir', dataUrl: null },
+          { id: 'f4', label: 'Robinetterie & sèche-serviette', dataUrl: null }
+        ],
+        trades: [
+          {
+            id: 'tr_init',
+            name: '1. Démolition & Préparation',
+            tasks: [
+              { id: 't_init', title: 'Dépose sanitaires et carrelage existant', hours: 6, moCost: 330, matCost: 120, action: 'demolition' }
+            ]
+          }
+        ]
+      };
+      animState.currentStepIndex = 0;
+      animState.stepProgress = 0;
+      animState.isPlaying = false;
+      populateInputsFromState();
+      if (currentTab === 2) {
+        buildTimelineSegments();
+        updateHud();
+        drawScene();
+      } else if (currentTab === 3) {
+        renderDevis();
+      }
+      showToast('Dossier réinitialisé', 'info');
+    }
+
+    // =========================================================================
+    // 5. MOTEUR VIDÉO DESSIN ANIMÉ ISOMÉTRIQUE 2D (PARTIE 2)
+    // =========================================================================
+    const canvas = document.getElementById('renovation-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      if (!container) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      canvas.width = Math.max(600, rect.width * dpr);
+      canvas.height = Math.max(420, rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawScene();
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 2) resizeCanvas();
+    });
+
+    // Projection isométrique proportionnelle aux cotes réelles (x: largeur, y: longueur, z: hauteur)
+    function createIsoProjector(viewW, viewH) {
+      const { width: roomW, length: roomL, height: roomH } = appState.dimensions;
+      // Calcul d'échelle adaptative pour que la pièce tienne parfaitement à gauche du HUD
+      const usableW = viewW < 768 ? viewW * 0.88 : viewW * 0.62;
+      const usableH = viewH * 0.78;
+      const spanX = (roomW + roomL) * 0.866;
+      const spanY = (roomW + roomL) * 0.5 + roomH;
+      const scale = Math.min(usableW / spanX, usableH / spanY) * 0.92;
+
+      const originX = viewW < 768 ? viewW * 0.48 : viewW * 0.34;
+      const originY = viewH * 0.76;
+
+      return {
+        scale,
+        roomW,
+        roomL,
+        roomH,
+        toScreen(x, y, z = 0) {
+          const sx = originX + (x - y) * 0.866 * scale;
+          const sy = originY + (x + y) * 0.5 * scale - z * scale;
+          return { x: sx, y: sy };
+        }
+      };
+    }
+
+    // Helpers de dessin style BD / Dessin animé encré
+    function drawPoly(points, fill, stroke = '#1e293b', lineWidth = 2.2) {
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+    }
+
+    // Boîte 3D isométrique (x, y, z = coin arrière-gauche-bas ; dx, dy, dz = dimensions)
+    function drawIsoBox(iso, x, y, z, dx, dy, dz, colors, lineWidth = 2) {
+      const p000 = iso.toScreen(x, y, z);
+      const p100 = iso.toScreen(x + dx, y, z);
+      const p110 = iso.toScreen(x + dx, y + dy, z);
+      const p010 = iso.toScreen(x, y + dy, z);
+
+      const p001 = iso.toScreen(x, y, z + dz);
+      const p101 = iso.toScreen(x + dx, y, z + dz);
+      const p111 = iso.toScreen(x + dx, y + dy, z + dz);
+      const p011 = iso.toScreen(x, y + dy, z + dz);
+
+      // Face gauche (y + dy)
+      drawPoly([p010, p110, p111, p011], colors.left || '#cbd5e1', '#1e293b', lineWidth);
+      // Face droite (x + dx)
+      drawPoly([p100, p110, p111, p101], colors.right || '#94a3b8', '#1e293b', lineWidth);
+      // Face dessus (z + dz)
+      drawPoly([p001, p101, p111, p011], colors.top || '#f8fafc', '#1e293b', lineWidth);
+    }
+
+    // Calcule l'avancement cumulé de chaque type d'action selon la position dans la timeline
+    function getConstructionStageProgress() {
+      const tasks = getFlatTasks();
+      const stageOrder = ['demolition', 'grattage', 'ragreage', 'peinture', 'tuyaux', 'receveur', 'carrelage', 'equipements'];
+      const status = {};
+      stageOrder.forEach(s => status[s] = 0);
+
+      if (tasks.length === 0) return status;
+
+      tasks.forEach((task, idx) => {
+        let p = 0;
+        if (idx < animState.currentStepIndex) p = 1;
+        else if (idx === animState.currentStepIndex) p = animState.stepProgress;
+        if (p > (status[task.action] || 0)) {
+          status[task.action] = p;
+        }
+      });
+
+      // Cohérence logique : si une étape ultérieure est atteinte, les étapes antérieures sont terminées
+      for (let i = stageOrder.length - 1; i > 0; i--) {
+        if (status[stageOrder[i]] > 0) {
+          for (let j = 0; j < i; j++) {
+            status[stageOrder[j]] = 1;
+          }
+        }
+      }
+      return status;
+    }
+
+    function drawScene() {
+      const dpr = window.devicePixelRatio || 1;
+      const viewW = canvas.width / dpr;
+      const viewH = canvas.height / dpr;
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const iso = createIsoProjector(viewW, viewH);
+      const { roomW, roomL, roomH } = iso;
+      const st = getConstructionStageProgress();
+      const tasks = getFlatTasks();
+      const activeTask = tasks[animState.currentStepIndex] || { action: 'demolition', title: 'Prêt' };
+
+      // 1. Ombre portée sous la maquette 3D
+      const shadowPts = [
+        iso.toScreen(-0.15, -0.15, -0.14),
+        iso.toScreen(roomW + 0.2, -0.15, -0.14),
+        iso.toScreen(roomW + 0.2, roomL + 0.2, -0.14),
+        iso.toScreen(-0.15, roomL + 0.2, -0.14)
+      ];
+      drawPoly(shadowPts, 'rgba(15, 23, 42, 0.14)', null);
+
+      // 2. Dalle de sol épaisse (socle maquette)
+      let floorColor = '#d6d3d1'; // vieux sol beige/gris
+      if (st.ragreage > 0 && st.carrelage < 1) {
+        floorColor = '#94a3b8'; // ragréage gris ciment lisse
+      }
+      if (st.carrelage >= 1) {
+        floorColor = '#f1f5f9'; // carrelage neuf clair
+      }
+      drawIsoBox(iso, 0, 0, -0.12, roomW, roomL, 0.12, {
+        top: floorColor,
+        left: '#64748b',
+        right: '#475569'
+      }, 2.4);
+
+      // Motif carrelage au sol (ancien fissuré avant démolition, ou neuf moderne après carrelage)
+      if (st.demolition < 0.75) {
+        drawFloorTiles(iso, roomW, roomL, '#a8a29e', true, 1 - st.demolition);
+      } else if (st.carrelage > 0) {
+        drawFloorTiles(iso, roomW, roomL, '#cbd5e1', false, st.carrelage);
+      }
+
+      // 3. Murs écorchés (Mur gauche x=0, Mur fond y=0) avec épaisseur maquette
+      const wallThick = 0.12;
+      let wallLeftCol = '#e7e5e4';
+      let wallBackCol = '#f5f5f4';
+      if (st.grattage > 0.3 && st.peinture < 0.5) {
+        wallLeftCol = '#cbd5e1'; // plâtre brut gratté
+        wallBackCol = '#e2e8f0';
+      }
+      if (st.peinture > 0) {
+        wallLeftCol = '#e0f2fe'; // peinture neuve lumineuse
+        wallBackCol = '#f0f9ff';
+      }
+
+      // Mur arrière (y = -wallThick -> 0)
+      drawIsoBox(iso, -wallThick, -wallThick, 0, roomW + wallThick, wallThick, roomH, {
+        top: '#cbd5e1',
+        left: wallBackCol,
+        right: '#94a3b8'
+      }, 2.4);
+
+      // Mur gauche (x = -wallThick -> 0)
+      drawIsoBox(iso, -wallThick, 0, 0, wallThick, roomL, roomH, {
+        top: '#cbd5e1',
+        left: '#94a3b8',
+        right: wallLeftCol
+      }, 2.4);
+
+      // Faïence murale : ancienne avant démolition, neuve pendant/après carrelage
+      if (st.demolition < 0.85) {
+        drawWallTiles(iso, roomW, roomL, roomH * 0.72, '#d6d3d1', true, 1 - st.demolition);
+      } else if (st.carrelage > 0) {
+        drawWallTiles(iso, roomW, roomL, roomH * 0.88, '#bae6fd', false, st.carrelage);
+      }
+
+      // 4. Fenêtre haute sur le mur du fond (apport lumière naturelle)
+      drawBackWindow(iso, roomW, roomH);
+
+      // 5. Canalisations : anciennes rouillées avant démolition, ou nouvelles PER bleu/rouge + PVC gris
+      if (st.grattage < 0.6) {
+        drawOldPipes(iso, roomW, roomL, 1 - st.grattage);
+      }
+      if (st.tuyaux > 0) {
+        drawNewPipes(iso, roomW, roomL, st.tuyaux, st.carrelage > 0.6);
+      }
+
+      // 6. Ancienne baignoire & ancien meuble vasque (disparaissent pendant démolition)
+      if (st.demolition < 0.95) {
+        const alphaOld = Math.max(0, 1 - st.demolition * 1.15);
+        ctx.save();
+        ctx.globalAlpha = alphaOld;
+        // Vieille baignoire au fond à gauche
+        drawIsoBox(iso, 0.05, 0.05, 0, Math.min(1.55, roomW * 0.72), 0.72, 0.54, {
+          top: '#fef3c7',
+          left: '#fde68a',
+          right: '#fcd34d'
+        }, 2);
+        // Vieux meuble vasque sur le mur gauche
+        drawIsoBox(iso, 0.05, Math.min(1.1, roomL * 0.52), 0, 0.48, 0.75, 0.78, {
+          top: '#d6d3d1',
+          left: '#a8a29e',
+          right: '#78716c'
+        }, 2);
+        ctx.restore();
+      }
+
+      // 7. Nouveaux équipements sanitaires (receveur puis finitions)
+      if (st.receveur > 0) {
+        drawNewShowerTray(iso, roomW, roomL, st.receveur);
+      }
+      if (st.equipements > 0) {
+        drawFinalEquipments(iso, roomW, roomL, roomH, st.equipements);
+      }
+
+      // 8. Cotes architecturales dessinées autour de la pièce
+      drawArchitecturalDimensions(iso, roomW, roomL, roomH);
+
+      // 9. Personnage Artisan Dessin Animé en action + Particules
+      drawCartoonArtisan(iso, roomW, roomL, activeTask.action, animState.stepProgress);
+      updateAndDrawParticles();
+    }
+
+    function drawFloorTiles(iso, roomW, roomL, strokeCol, isOld, progress) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, progress);
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = isOld ? 1.1 : 1.3;
+      const step = isOld ? 0.35 : 0.45;
+      const maxW = roomW * (isOld ? 1 : progress);
+      for (let x = step; x < maxW; x += step) {
+        const a = iso.toScreen(x, 0, 0.002);
+        const b = iso.toScreen(x, roomL, 0.002);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      for (let y = step; y < roomL; y += step) {
+        const a = iso.toScreen(0, y, 0.002);
+        const b = iso.toScreen(maxW, y, 0.002);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawWallTiles(iso, roomW, roomL, tileH, tintCol, isOld, progress) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.85, progress * 0.85);
+      const h = tileH * (isOld ? 1 : progress);
+      // Zone faïence mur fond
+      drawPoly([
+        iso.toScreen(0, 0.003, 0),
+        iso.toScreen(roomW, 0.003, 0),
+        iso.toScreen(roomW, 0.003, h),
+        iso.toScreen(0, 0.003, h)
+      ], tintCol, '#64748b', 1.4);
+
+      // Zone faïence mur gauche
+      drawPoly([
+        iso.toScreen(0.003, 0, 0),
+        iso.toScreen(0.003, roomL * 0.75, 0),
+        iso.toScreen(0.003, roomL * 0.75, h),
+        iso.toScreen(0.003, 0, h)
+      ], tintCol, '#64748b', 1.4);
+
+      // Lignes horizontales de joints
+      ctx.strokeStyle = isOld ? '#78716c' : '#38bdf8';
+      ctx.lineWidth = 1;
+      for (let z = 0.3; z < h; z += 0.3) {
+        const p1 = iso.toScreen(0, 0.005, z);
+        const p2 = iso.toScreen(roomW, 0.005, z);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBackWindow(iso, roomW, roomH) {
+      const wx = roomW * 0.58;
+      const ww = Math.min(0.65, roomW * 0.28);
+      const wz = roomH * 0.55;
+      const wh = roomH * 0.32;
+      drawPoly([
+        iso.toScreen(wx, 0.01, wz),
+        iso.toScreen(wx + ww, 0.01, wz),
+        iso.toScreen(wx + ww, 0.01, wz + wh),
+        iso.toScreen(wx, 0.01, wz + wh)
+      ], '#bae6fd', '#1e293b', 2);
+    }
+
+    function drawOldPipes(iso, roomW, roomL, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#9a3412';
+      ctx.lineWidth = 4;
+      const p1 = iso.toScreen(0.15, 0.02, 0.15);
+      const p2 = iso.toScreen(0.15, 0.02, 1.35);
+      const p3 = iso.toScreen(0.85, 0.02, 1.35);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawNewPipes(iso, roomW, roomL, progress, isHiddenBehindTiles) {
+      ctx.save();
+      ctx.globalAlpha = isHiddenBehindTiles ? 0.32 : Math.min(1, progress * 1.2);
+      // Tube PER Eau Froide (Bleu)
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 4.5;
+      const b1 = iso.toScreen(0.25, 0.02, 0.1);
+      const b2 = iso.toScreen(0.25, 0.02, 1.25 * progress);
+      ctx.beginPath();
+      ctx.moveTo(b1.x, b1.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.stroke();
+
+      // Tube PER Eau Chaude (Rouge)
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4.5;
+      const r1 = iso.toScreen(0.36, 0.02, 0.1);
+      const r2 = iso.toScreen(0.36, 0.02, 1.25 * progress);
+      ctx.beginPath();
+      ctx.moveTo(r1.x, r1.y);
+      ctx.lineTo(r2.x, r2.y);
+      ctx.stroke();
+
+      // Évacuation PVC (Gris) vers vasque
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 6;
+      const e1 = iso.toScreen(0.03, 0.2, 0.12);
+      const e2 = iso.toScreen(0.03, Math.min(1.4, roomL * 0.65) * progress, 0.42);
+      ctx.beginPath();
+      ctx.moveTo(e1.x, e1.y);
+      ctx.lineTo(e2.x, e2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawNewShowerTray(iso, roomW, roomL, progress) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, progress * 1.3);
+      const trayW = Math.min(1.2, roomW * 0.52);
+      const trayL = Math.min(0.9, roomL * 0.42);
+      drawIsoBox(iso, 0.02, 0.02, 0, trayW, trayL, 0.05, {
+        top: '#ffffff',
+        left: '#e2e8f0',
+        right: '#cbd5e1'
+      }, 2);
+      // Bonde inox
+      const drain = iso.toScreen(0.02 + trayW * 0.5, 0.02 + trayL * 0.5, 0.055);
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.arc(drain.x, drain.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFinalEquipments(iso, roomW, roomL, roomH, progress) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, progress * 1.2);
+
+      const trayW = Math.min(1.2, roomW * 0.52);
+      const trayL = Math.min(0.9, roomL * 0.42);
+
+      // 1. Paroi de douche vitrée
+      const glassH = Math.min(1.95, roomH * 0.78);
+      drawPoly([
+        iso.toScreen(0.02, trayL + 0.02, 0.05),
+        iso.toScreen(trayW + 0.02, trayL + 0.02, 0.05),
+        iso.toScreen(trayW + 0.02, trayL + 0.02, glassH),
+        iso.toScreen(0.02, trayL + 0.02, glassH)
+      ], 'rgba(186, 230, 253, 0.42)', '#0284c7', 2.2);
+
+      // 2. Colonne de douche noire mate
+      const colBase = iso.toScreen(0.32, 0.03, 0.95);
+      const colTop = iso.toScreen(0.32, 0.03, 1.92);
+      const colHead = iso.toScreen(0.32, 0.28, 1.92);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(colBase.x, colBase.y);
+      ctx.lineTo(colTop.x, colTop.y);
+      ctx.lineTo(colHead.x, colHead.y);
+      ctx.stroke();
+
+      // 3. Meuble vasque suspendu moderne (mur gauche)
+      const vy = Math.min(1.15, roomL * 0.52);
+      drawIsoBox(iso, 0.02, vy, 0.35, 0.46, 0.80, 0.48, {
+        top: '#ffffff',
+        left: '#d97706',
+        right: '#b45309'
+      }, 2);
+
+      // 4. Miroir lumineux LED + Applique au-dessus de la vasque
+      drawPoly([
+        iso.toScreen(0.02, vy + 0.06, 1.05),
+        iso.toScreen(0.02, vy + 0.74, 1.05),
+        iso.toScreen(0.02, vy + 0.74, 1.85),
+        iso.toScreen(0.02, vy + 0.06, 1.85)
+      ], '#e0f2fe', '#38bdf8', 2.5);
+
+      // 5. Sèche-serviette design + interrupteur sur mur du fond à droite
+      const sx = Math.min(roomW - 0.55, roomW * 0.65);
+      drawIsoBox(iso, sx, 0.02, 0.75, 0.45, 0.06, 1.05, {
+        top: '#334155',
+        left: '#1e293b',
+        right: '#0f172a'
+      }, 1.8);
+
+      ctx.restore();
+    }
+
+    function drawArchitecturalDimensions(iso, roomW, roomL, roomH) {
+      ctx.save();
+      ctx.strokeStyle = '#475569';
+      ctx.fillStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.font = 'bold 12px Inter, sans-serif';
+
+      // Cote Largeur (devant)
+      const w1 = iso.toScreen(0, roomL + 0.22, -0.05);
+      const w2 = iso.toScreen(roomW, roomL + 0.22, -0.05);
+      ctx.beginPath();
+      ctx.moveTo(w1.x, w1.y);
+      ctx.lineTo(w2.x, w2.y);
+      ctx.stroke();
+      ctx.fillText(`L: ${roomW.toFixed(2)} m`, (w1.x + w2.x) / 2 - 28, (w1.y + w2.y) / 2 + 16);
+
+      // Cote Longueur (côté droit)
+      const l1 = iso.toScreen(roomW + 0.22, 0, -0.05);
+      const l2 = iso.toScreen(roomW + 0.22, roomL, -0.05);
+      ctx.beginPath();
+      ctx.moveTo(l1.x, l1.y);
+      ctx.lineTo(l2.x, l2.y);
+      ctx.stroke();
+      ctx.fillText(`l: ${roomL.toFixed(2)} m`, (l1.x + l2.x) / 2 + 8, (l1.y + l2.y) / 2 + 6);
+
+      // Cote Hauteur HSP (arête gauche)
+      const h1 = iso.toScreen(-0.22, roomL, 0);
+      const h2 = iso.toScreen(-0.22, roomL, roomH);
+      ctx.beginPath();
+      ctx.moveTo(h1.x, h1.y);
+      ctx.lineTo(h2.x, h2.y);
+      ctx.stroke();
+      ctx.fillText(`H: ${roomH.toFixed(2)} m`, h2.x - 58, (h1.y + h2.y) / 2);
+
+      ctx.restore();
+    }
+
+    // Personnage Artisan Dessin Animé qui se déplace et anime son outil
+    function drawCartoonArtisan(iso, roomW, roomL, action, progress) {
+      const t = performance.now() * 0.008;
+      // Position dans la pièce selon le corps de métier
+      let targetX = roomW * 0.45 + Math.sin(progress * Math.PI * 2) * (roomW * 0.22);
+      let targetY = roomL * 0.52 + Math.cos(progress * Math.PI * 2) * (roomL * 0.2);
+
+      if (action === 'tuyaux' || action === 'receveur') {
+        targetX = roomW * 0.35;
+        targetY = roomL * 0.35;
+      } else if (action === 'equipements') {
+        targetX = roomW * 0.42;
+        targetY = roomL * 0.58;
+      }
+
+      const pos = iso.toScreen(targetX, targetY, 0);
+      const bounce = animState.isPlaying ? Math.abs(Math.sin(t * 1.6)) * 6 : 0;
+      const armSwing = animState.isPlaying ? Math.sin(t * 2.4) * 0.55 : 0.2;
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y - bounce);
+
+      // Ombre au sol
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, bounce + 2, 16, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Jambes / pantalon de chantier bleu marine
+      ctx.fillStyle = '#1e3a8a';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-10, -26, 8, 26, 3);
+      ctx.roundRect(2, -26, 8, 26, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Torse / veste haute visibilité orange chantier
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.roundRect(-14, -56, 28, 32, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bandes réfléchissantes
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-13, -44, 26, 4);
+
+      // Tête style dessin animé
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(0, -68, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Yeux expressifs
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-4, -69, 1.8, 0, Math.PI * 2);
+      ctx.arc(4, -69, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Casque de chantier jaune
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(0, -72, 13.5, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-16, -72);
+      ctx.lineTo(16, -72);
+      ctx.stroke();
+
+      // Bras + Outil animé selon l'action
+      ctx.save();
+      ctx.translate(12, -48);
+      ctx.rotate(armSwing);
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.roundRect(0, -4, 18, 8, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Outil au bout du bras
+      ctx.translate(18, 0);
+      if (action === 'demolition') {
+        // Massette / marteau
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(0, -10, 12, 18);
+        ctx.strokeRect(0, -10, 12, 18);
+      } else if (action === 'peinture') {
+        // Rouleau de peinture bleu ciel
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(2, -12, 10, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+      } else if (action === 'tuyaux') {
+        // Clé à molette
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(6, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Truelle / spatule
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(14, 0);
+        ctx.lineTo(0, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.restore();
+
+      // Génération de particules d'action pendant la lecture
+      if (animState.isPlaying && Math.random() < 0.35) {
+        const particleColors = {
+          demolition: ['#a8a29e', '#78716c', '#fcd34d'],
+          grattage: ['#e2e8f0', '#cbd5e1'],
+          ragreage: ['#94a3b8', '#64748b'],
+          peinture: ['#38bdf8', '#bae6fd'],
+          tuyaux: ['#f97316', '#38bdf8'],
+          receveur: ['#ffffff', '#bae6fd'],
+          carrelage: ['#38bdf8', '#f8fafc'],
+          equipements: ['#facc15', '#34d399']
+        };
+        const palette = particleColors[action] || ['#f97316'];
+        animState.particles.push({
+          x: pos.x + (Math.random() - 0.5) * 26,
+          y: pos.y - 45 + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: -Math.random() * 2.5 - 0.5,
+          life: 1,
+          size: 3 + Math.random() * 3,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function updateAndDrawParticles() {
+      for (let i = animState.particles.length - 1; i >= 0; i--) {
+        const p = animState.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.035;
+        if (p.life <= 0) {
+          animState.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 6. CONTRÔLES DU LECTEUR VIDÉO, HUD & ENREGISTREMENT WEBM
+    // =========================================================================
+    function buildTimelineSegments() {
+      const container = document.getElementById('timeline-segments');
+      container.innerHTML = '';
+      const tasks = getFlatTasks();
+      tasks.forEach((task, idx) => {
+        const seg = document.createElement('div');
+        const isDone = idx < animState.currentStepIndex;
+        const isCurrent = idx === animState.currentStepIndex;
+        seg.className = `h-full flex-1 rounded-full transition-all overflow-hidden bg-slate-700 relative`;
+        seg.title = `${idx + 1}. ${task.title}`;
+        seg.onclick = () => {
+          animState.currentStepIndex = idx;
+          animState.stepProgress = 0.5;
+          buildTimelineSegments();
+          updateHud();
+          drawScene();
+        };
+
+        const fill = document.createElement('div');
+        fill.className = `h-full ${isDone ? 'bg-emerald-500' : isCurrent ? 'bg-orange-500' : 'bg-transparent'}`;
+        fill.style.width = isDone ? '100%' : isCurrent ? `${Math.round(animState.stepProgress * 100)}%` : '0%';
+        seg.appendChild(fill);
+        container.appendChild(seg);
+      });
+    }
+
+    function updateHud() {
+      const tasks = getFlatTasks();
+      if (tasks.length === 0) return;
+      const idx = Math.min(animState.currentStepIndex, tasks.length - 1);
+      const current = tasks[idx];
+
+      let cumulHours = 0, cumulMo = 0, cumulMat = 0;
+      for (let i = 0; i <= idx; i++) {
+        const factor = i < idx ? 1 : Math.max(0.15, animState.stepProgress);
+        cumulHours += (Number(tasks[i].hours) || 0) * factor;
+        cumulMo += (Number(tasks[i].moCost) || 0) * factor;
+        cumulMat += (Number(tasks[i].matCost) || 0) * factor;
+      }
+
+      document.getElementById('hud-step-badge').textContent = `Étape ${idx + 1} / ${tasks.length}`;
+      document.getElementById('hud-trade-name').textContent = current.tradeName;
+      document.getElementById('hud-task-name').textContent = current.title;
+
+      const stepH = Number(current.hours) || 0;
+      document.getElementById('hud-step-time').textContent = `${stepH} h (${(stepH / 8).toFixed(1)} j)`;
+      document.getElementById('hud-step-mo').textContent = `${formatEuro(current.moCost)} HT`;
+      document.getElementById('hud-step-mat').textContent = `${formatEuro(current.matCost)} HT`;
+
+      document.getElementById('hud-cumul-time').textContent = `${cumulHours.toFixed(1)} h (${(cumulHours / 8).toFixed(1)} j)`;
+      document.getElementById('hud-cumul-mo').textContent = formatEuro(cumulMo);
+      document.getElementById('hud-cumul-mat').textContent = formatEuro(cumulMat);
+      document.getElementById('hud-cumul-total').textContent = formatEuro(cumulMo + cumulMat);
+
+      const { width, length, height } = appState.dimensions;
+      document.getElementById('hud-dims-label').textContent = `${width.toFixed(2)}m × ${length.toFixed(2)}m × ${height.toFixed(2)}m`;
+      document.getElementById('timeline-progress-label').textContent = `Étape ${idx + 1} sur ${tasks.length} — ${current.tradeName}`;
+    }
+
+    function animationLoop(timestamp) {
+      if (!animState.lastTimestamp) animState.lastTimestamp = timestamp;
+      const dt = (timestamp - animState.lastTimestamp) / 1000;
+      animState.lastTimestamp = timestamp;
+
+      if (animState.isPlaying && currentTab === 2) {
+        const tasks = getFlatTasks();
+        if (tasks.length > 0) {
+          // Chaque étape dure ~3.2 secondes en vitesse 1x
+          animState.stepProgress += (dt * animState.speed) / 3.2;
+          if (animState.stepProgress >= 1) {
+            if (animState.currentStepIndex < tasks.length - 1) {
+              animState.currentStepIndex++;
+              animState.stepProgress = 0;
+            } else {
+              animState.stepProgress = 1;
+              animState.isPlaying = false;
+              updatePlayPauseButton();
+              if (isRecording) stopVideoRecording();
+              showToast('Animation du chantier terminée !', 'success');
+            }
+          }
+          buildTimelineSegments();
+          updateHud();
+        }
+      }
+
+      if (currentTab === 2) {
+        drawScene();
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    function togglePlayPause() {
+      const tasks = getFlatTasks();
+      if (!animState.isPlaying && animState.currentStepIndex >= tasks.length - 1 && animState.stepProgress >= 1) {
+        animState.currentStepIndex = 0;
+        animState.stepProgress = 0;
+      }
+      animState.isPlaying = !animState.isPlaying;
+      animState.lastTimestamp = performance.now();
+      updatePlayPauseButton();
+    }
+
+    function updatePlayPauseButton() {
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const label = document.getElementById('label-play-pause');
+      if (animState.isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        label.textContent = 'Pause';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        label.textContent = 'Lancer la vidéo';
+      }
+    }
+
+    function restartAnimation() {
+      animState.currentStepIndex = 0;
+      animState.stepProgress = 0;
+      animState.isPlaying = true;
+      animState.lastTimestamp = performance.now();
+      updatePlayPauseButton();
+      buildTimelineSegments();
+      updateHud();
+      drawScene();
+    }
+
+    function prevStep() {
+      if (animState.currentStepIndex > 0) {
+        animState.currentStepIndex--;
+      }
+      animState.stepProgress = 0.5;
+      buildTimelineSegments();
+      updateHud();
+      drawScene();
+    }
+
+    function nextStep() {
+      const tasks = getFlatTasks();
+      if (animState.currentStepIndex < tasks.length - 1) {
+        animState.currentStepIndex++;
+        animState.stepProgress = 0.5;
+      } else {
+        animState.stepProgress = 1;
+      }
+      buildTimelineSegments();
+      updateHud();
+      drawScene();
+    }
+
+    function setPlaybackSpeed(spd) {
+      animState.speed = spd;
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-600', 'text-white');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById(`speed-${spd}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-sky-600', 'text-white');
+        activeBtn.classList.remove('text-slate-300');
+      }
+    }
+
+    function toggleFullscreenVideo() {
+      const wrapper = document.getElementById('video-stage-wrapper');
+      if (!document.fullscreenElement) {
+        wrapper.requestFullscreen().catch(() => {
+          showToast('Plein écran non autorisé par le navigateur', 'warning');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Export vidéo .webm via MediaRecorder sur le Canvas
+    function toggleVideoRecording() {
+      if (isRecording) {
+        stopVideoRecording();
+      } else {
+        startVideoRecording();
+      }
+    }
+
+    function startVideoRecording() {
+      try {
+        const stream = canvas.captureStream(30);
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Chantier_SDB_${(appState.client.name || 'Client').replace(/\s+/g, '_')}.webm`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Vidéo du chantier téléchargée (.webm)', 'success');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        document.getElementById('record-dot').classList.add('animate-ping');
+        document.getElementById('record-label').textContent = 'Arrêter & Télécharger';
+        restartAnimation();
+        showToast('Enregistrement vidéo en cours...', 'info');
+      } catch (err) {
+        showToast('Enregistrement vidéo non supporté sur ce navigateur', 'warning');
+      }
+    }
+
+    function stopVideoRecording() {
+      if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+        isRecording = false;
+        document.getElementById('record-dot').classList.remove('animate-ping');
+        document.getElementById('record-label').textContent = 'Enregistrer vidéo (.webm)';
+      }
+    }
+
+    function renderVideoPhotoStrips() {
+      const beforeStrip = document.getElementById('video-before-strip');
+      const finishStrip = document.getElementById('video-finish-strip');
+
+      beforeStrip.innerHTML = appState.beforePhotos.map(p => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+          ${p.dataUrl
+            ? `<img src="${p.dataUrl}" alt="${p.label}" class="w-full h-20 object-cover" />`
+            : `<div class="w-full h-20 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">Aucune photo</div>`
+          }
+          <div class="p-1.5 text-[10px] font-semibold text-slate-700 truncate">${p.label}</div>
+        </div>
+      `).join('');
+
+      finishStrip.innerHTML = appState.finishPhotos.map(p => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+          ${p.dataUrl
+            ? `<img src="${p.dataUrl}" alt="${p.label}" class="w-full h-20 object-cover" />`
+            : `<div class="w-full h-20 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">À importer</div>`
+          }
+          <div class="p-1.5 text-[10px] font-semibold text-slate-700 truncate">${p.label}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. GÉNÉRATION DU DEVIS GLOBAL CLASSIQUE (PARTIE 3)
+    // =========================================================================
+    function renderDevis() {
+      const { client, dimensions, trades } = appState;
+      const totals = computeTotals();
+      const floorArea = dimensions.width * dimensions.length;
+      const wallArea = 2 * (dimensions.width + dimensions.length) * dimensions.height;
+
+      document.getElementById('devis-print-date').textContent = client.date
+        ? new Date(client.date).toLocaleDateString('fr-FR')
+        : new Date().toLocaleDateString('fr-FR');
+      document.getElementById('devis-client-name').textContent = client.name || 'Client non renseigné';
+      document.getElementById('devis-client-address').textContent = client.address || 'Adresse non renseignée';
+      document.getElementById('devis-client-contact').textContent = `Tél : ${client.phone || '—'} • ${client.email || '—'}`;
+
+      document.getElementById('devis-dims').textContent = `${dimensions.width.toFixed(2)} × ${dimensions.length.toFixed(2)} × ${dimensions.height.toFixed(2)} m`;
+      document.getElementById('devis-floor').textContent = `${floorArea.toFixed(2)} m²`;
+      document.getElementById('devis-walls').textContent = `${wallArea.toFixed(2)} m²`;
+      document.getElementById('devis-duration').textContent = `${totals.totalHours} h (${(totals.totalHours / 8).toFixed(1)} j)`;
+
+      const tbody = document.getElementById('devis-table-body');
+      tbody.innerHTML = '';
+
+      trades.forEach(trade => {
+        let subHours = 0, subMo = 0, subMat = 0;
+
+        // Ligne titre du corps de métier
+        const headerRow = document.createElement('tr');
+        headerRow.className = 'bg-slate-100';
+        headerRow.innerHTML = `
+          <td colspan="5" class="py-2.5 px-3.5 font-extrabold text-slate-900 text-xs sm:text-sm uppercase tracking-wide">
+            ${trade.name}
+          </td>
+        `;
+        tbody.appendChild(headerRow);
+
+        // Lignes des tâches
+        trade.tasks.forEach(task => {
+          const h = Number(task.hours) || 0;
+          const mo = Number(task.moCost) || 0;
+          const mat = Number(task.matCost) || 0;
+          subHours += h;
+          subMo += mo;
+          subMat += mat;
+
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-slate-50/80';
+          row.innerHTML = `
+            <td class="py-2.5 px-3.5 text-slate-700">${task.title}</td>
+            <td class="py-2.5 px-2.5 text-center text-slate-500 font-medium">${h} h</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${formatEuro(mo)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${formatEuro(mat)}</td>
+            <td class="py-2.5 px-3.5 text-right font-semibold text-slate-900">${formatEuro(mo + mat)}</td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        // Ligne Sous-total du corps de métier
+        const subRow = document.createElement('tr');
+        subRow.className = 'bg-sky-50/50 font-bold text-slate-800 border-b-2 border-slate-300';
+        subRow.innerHTML = `
+          <td class="py-2 px-3.5 text-right text-xs uppercase text-slate-600">Sous-total ${trade.name}</td>
+          <td class="py-2 px-2.5 text-center text-xs text-slate-600">${subHours} h</td>
+          <td class="py-2 px-3 text-right text-xs text-slate-700">${formatEuro(subMo)}</td>
+          <td class="py-2 px-3 text-right text-xs text-slate-700">${formatEuro(subMat)}</td>
+          <td class="py-2 px-3.5 text-right text-sky-800">${formatEuro(subMo + subMat)}</td>
+        `;
+        tbody.appendChild(subRow);
+      });
+
+      document.getElementById('devis-total-mo').textContent = formatEuro(totals.totalMo);
+      document.getElementById('devis-total-mat').textContent = formatEuro(totals.totalMat);
+      document.getElementById('devis-total-ht').textContent = formatEuro(totals.totalHt);
+      document.getElementById('devis-tva-label').textContent = client.tvaRate;
+      document.getElementById('devis-total-tva').textContent = formatEuro(totals.tvaAmount);
+      document.getElementById('devis-total-ttc').textContent = formatEuro(totals.totalTtc);
+    }
+
+    function syncCompanyInputs() {
+      // Les champs entreprise sont directement éditables dans le devis
+    }
+
+    // =========================================================================
+    // 8. INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateInputsFromState();
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SARL DENIS BONOT — Chiffrage & Rénovation 3D (V1.4)</title>
+  <title>SARL DENIS BONOT — Chiffrage & Rénovation 3D (V1.5)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -11,65 +11,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
+    body { font-family: 'Inter', sans-serif; }
     @media print {
-      body * {
-        visibility: hidden;
-      }
-      #print-devis-area, #print-devis-area * {
-        visibility: visible;
-      }
+      body * { visibility: hidden; }
+      #print-devis-area, #print-devis-area * { visibility: visible; }
       #print-devis-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
+        position: absolute; left: 0; top: 0; width: 100%;
+        box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important;
       }
-      .no-print {
-        display: none !important;
-      }
+      .no-print { display: none !important; }
     }
     .pdf-export-mode {
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      border: none !important;
-      max-width: 100% !important;
-      width: 100% !important;
-      padding: 12mm !important;
+      box-shadow: none !important; border-radius: 0 !important; border: none !important;
+      max-width: 100% !important; width: 100% !important; padding: 12mm !important;
     }
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
-
-  <!-- Conteneur notifications toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ======================================================================= -->
-  <!-- EN-TÊTE PRINCIPAL & NAVIGATION 4 PARTIES                                -->
-  <!-- ======================================================================= -->
+  <!-- EN-TÊTE PRINCIPAL & NAVIGATION 5 PARTIES -->
   <header class="bg-slate-950 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800 no-print">
-    <div class="max-w-[1520px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <!-- Identité Société & Version -->
+    <div class="max-w-[1560px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md border border-amber-300/30">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -80,16 +47,15 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 id="header-company-title" class="font-extrabold text-sm sm:text-base tracking-tight">SARL DENIS BONOT</h1>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/40">V1.4</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/40">V1.5</span>
             <span id="header-devis-badge" class="hidden md:inline-flex items-center text-[11px] font-mono font-bold bg-slate-800 text-sky-300 px-2.5 py-0.5 rounded-full border border-slate-700">
               Devis n° 29/1226
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden lg:block">Cloisons Interactives • Devis PDF Direct • Mise en Œuvre 3D Matériaux</p>
+          <p class="text-[11px] text-slate-400 hidden lg:block">Cloisons Interactives • Devis PDF • 3D • Export/Import JSON Mac ↔ iPhone 15</p>
         </div>
       </div>
 
-      <!-- 4 Onglets principaux -->
       <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 w-full xl:w-auto justify-between xl:justify-start overflow-x-auto">
         <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn flex-1 xl:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow whitespace-nowrap">
           <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center font-bold">1</span>
@@ -107,9 +73,12 @@
           <span class="w-4 h-4 rounded-full bg-sky-500/30 text-sky-300 text-[10px] flex items-center justify-center font-bold">4</span>
           <span>Vidéo Animation 3D</span>
         </button>
+        <button onclick="switchTab(5)" id="tab-btn-5" class="tab-btn flex-1 xl:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white whitespace-nowrap">
+          <span class="w-4 h-4 rounded-full bg-emerald-500/30 text-emerald-300 text-[10px] flex items-center justify-center font-bold">5</span>
+          <span>Export / Import JSON</span>
+        </button>
       </nav>
 
-      <!-- Actions globales -->
       <div class="flex items-center gap-2">
         <button onclick="saveCurrentProject(true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
@@ -124,7 +93,7 @@
 
   <!-- Bandeau récapitulatif permanent -->
   <div class="bg-white border-b border-slate-200 shadow-xs no-print">
-    <div class="max-w-[1520px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="max-w-[1560px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-3">
         <span class="font-mono font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded" id="banner-client-email">cm.bonnechere@gmail.com</span>
         <span id="banner-client-name" class="font-bold text-slate-900">Mr et Me Bonnechère</span>
@@ -146,18 +115,12 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- CONTENU PRINCIPAL                                                       -->
-  <!-- ======================================================================= -->
-  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-5">
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-[1560px] w-full mx-auto px-3 sm:px-5 py-5">
 
-    <!-- ===================================================================== -->
-    <!-- PARTIE 1 : DONNÉES ENTREPRISE & RÉPERTOIRE CLIENTS (PAR MAIL)         -->
-    <!-- ===================================================================== -->
+    <!-- PARTIE 1 : DONNÉES ENTREPRISE & RÉPERTOIRE CLIENTS (PAR MAIL) -->
     <section id="section-1" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Colonne Gauche (5 cols) : Fiche Entreprise SARL DENIS BONOT -->
         <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3.5">
             <div class="flex items-center gap-2.5">
@@ -172,12 +135,10 @@
               <input type="file" accept="image/*" class="hidden" onchange="handleCompanyLogoUpload(event)" />
             </label>
           </div>
-
           <div id="company-logo-preview-wrap" class="hidden flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <img id="company-logo-preview" src="" alt="Logo société" class="h-12 object-contain" />
             <button onclick="removeCompanyLogo()" class="text-xs text-rose-600 hover:underline font-semibold">Supprimer</button>
           </div>
-
           <div class="space-y-3 text-xs">
             <div>
               <label class="block font-bold text-slate-600 mb-1">Raison sociale</label>
@@ -230,29 +191,21 @@
           </div>
         </div>
 
-        <!-- Colonne Droite (7 cols) : Répertoire Clients (Mail d'identification) + Éditeur Fiche Client Active -->
         <div class="lg:col-span-7 space-y-6">
-
-          <!-- Éditeur de la fiche client en cours -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3.5 mb-4">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-sm">2</div>
                 <div>
                   <h2 class="text-base font-bold text-slate-900">Dossier Client Actif (Identifié par Email)</h2>
-                  <p class="text-xs text-slate-500">L'email sert de clé unique de recherche dans votre répertoire</p>
+                  <p class="text-xs text-slate-500">L'email sert de clé unique de recherche et d'export/import JSON</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="createNewClientProject()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                  + Nouveau Client / Projet
-                </button>
-                <button onclick="saveCurrentProject(true)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
-                  Sauvegarder dans le répertoire
-                </button>
+                <button onclick="createNewClientProject()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">+ Nouveau Client / Projet</button>
+                <button onclick="saveCurrentProject(true)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">Sauvegarder dans le répertoire</button>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
               <div>
                 <label class="block font-bold text-sky-800 mb-1">Email d'identification client (Clé unique) *</label>
@@ -308,7 +261,6 @@
             </div>
           </div>
 
-          <!-- Répertoire Clients complet avec recherche par Email -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
@@ -319,25 +271,18 @@
                 <span id="directory-count">1</span> dossier(s)
               </span>
             </div>
-
             <div class="relative mb-4">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
               <input type="text" id="client-search-bar" oninput="renderClientDirectory()" placeholder="Rechercher par mail d'identification (ex: cm.bonnechere@gmail.com), nom, adresse ou n° devis..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
-
             <div id="client-directory-list" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
           </div>
-
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- PARTIE 2 : PLANS AVANT/APRÈS (CLOISONS DÉPLAÇABLES), LOTS & CHOIX     -->
-    <!-- ===================================================================== -->
+    <!-- PARTIE 2 : PLANS AVANT/APRÈS (CLOISONS DÉPLAÇABLES), LOTS & CHOIX -->
     <section id="section-2" class="hidden space-y-6">
-
-      <!-- BLOC A : PLANS AVANT / APRÈS TRAVAUX AVEC ÉDITEUR DE CLOISONS À LA SOURIS -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200">
           <div class="flex items-center gap-2.5">
@@ -347,7 +292,6 @@
               <p class="text-xs text-slate-500">Sur le <strong>Plan Cible (Après)</strong>, cliquez-glissez n'importe quelle cloison ou ses poignées pour modifier les cotes (cm) et surfaces (m²) en direct</p>
             </div>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
               <span>Importer Plan Avant</span>
@@ -359,24 +303,14 @@
           </div>
         </div>
 
-        <!-- Barre d'outils dédiée aux cloisons du Plan Après -->
         <div class="bg-slate-900 text-white rounded-xl px-3.5 py-2.5 mb-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-extrabold uppercase tracking-wider text-emerald-400">Outils Plan Cible (Après) :</span>
-            <button onclick="addInteractivePartition('H')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">
-              + Cloison Horizontale
-            </button>
-            <button onclick="addInteractivePartition('V')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition">
-              + Cloison Verticale
-            </button>
-            <button onclick="toggleSelectedPartitionDoor()" id="btn-toggle-door" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-semibold transition disabled:opacity-40">
-              🚪 Porte / Ouverture sur cloison
-            </button>
-            <button onclick="deleteSelectedPartition()" id="btn-delete-wall" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white font-semibold transition disabled:opacity-40">
-              ✕ Supprimer cloison
-            </button>
+            <button onclick="addInteractivePartition('H')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">+ Cloison Horizontale</button>
+            <button onclick="addInteractivePartition('V')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition">+ Cloison Verticale</button>
+            <button onclick="toggleSelectedPartitionDoor()" id="btn-toggle-door" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-semibold transition">🚪 Porte / Ouverture sur cloison</button>
+            <button onclick="deleteSelectedPartition()" id="btn-delete-wall" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white font-semibold transition">✕ Supprimer cloison</button>
           </div>
-
           <div id="selected-wall-inspector" class="flex items-center gap-2 text-[11px] bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
             <span class="text-slate-400">Cloison sélectionnée :</span>
             <strong id="inspector-wall-label" class="text-amber-300">Cliquez sur une cloison du plan après</strong>
@@ -384,44 +318,32 @@
           </div>
         </div>
 
-        <!-- Grille Côte à Côte : Plan Avant (Fixe) vs Plan Après (Interactif à la souris) -->
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-          <!-- Plan Actuel (Avant) -->
           <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50 flex flex-col">
             <div class="bg-slate-800 text-white px-3.5 py-2 flex items-center justify-between text-xs">
               <span class="font-bold uppercase tracking-wider text-rose-300">PLAN ACTUEL (Avant Travaux — Référence)</span>
               <span class="text-slate-300">Cuisine fermée 8,57 m² • Salon 25,67 m²</span>
             </div>
-            <div id="plan-before-container" class="p-3 flex items-center justify-center bg-white flex-1 min-h-[380px]">
-              <!-- SVG Plan Avant -->
-            </div>
+            <div id="plan-before-container" class="p-3 flex items-center justify-center bg-white flex-1 min-h-[380px]"></div>
           </div>
-
-          <!-- Plan Cible (Après — Éditable à la souris) -->
           <div class="border-2 border-emerald-500 rounded-xl overflow-hidden bg-slate-50 flex flex-col shadow-sm">
             <div class="bg-emerald-950 text-white px-3.5 py-2 flex items-center justify-between text-xs">
               <span class="font-bold uppercase tracking-wider text-emerald-300">PLAN CIBLE (Après Travaux — Cloisons Déplaçables)</span>
               <span class="text-emerald-200 font-semibold">Glisser = Déplacer • Poignées = Étirer</span>
             </div>
-            <div id="plan-after-interactive-container" class="p-3 flex flex-col items-center justify-center bg-white flex-1 min-h-[380px] select-none">
-              <!-- SVG Interactif avec cloisons draggables -->
-            </div>
+            <div id="plan-after-interactive-container" class="p-3 flex flex-col items-center justify-center bg-white flex-1 min-h-[380px] select-none"></div>
           </div>
         </div>
 
-        <!-- Référentiel des Pièces du Logement (Cotes L x l x H synchronisées avec le plan après et la 3D) -->
         <div class="mt-5 pt-4 border-t border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Surfaces & Cotes Pièces (Synchronisées avec les cloisons du Plan Après et la scène 3D)</h3>
-            <button onclick="addRoomToProject()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              + Ajouter une pièce
-            </button>
+            <button onclick="addRoomToProject()" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">+ Ajouter une pièce</button>
           </div>
           <div id="rooms-grid-cards" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
         </div>
       </div>
 
-      <!-- BLOC B : DESCRIPTIF CORPS D'ÉTAT PAR CORPS D'ÉTAT, PUIS PIÈCE PAR PIÈCE -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
           <div class="flex items-center gap-2.5">
@@ -431,22 +353,16 @@
               <p class="text-xs text-slate-500">Chaque corps d'état regroupe les tâches par pièce, avec métrage, temps, coût MO et matériel</p>
             </div>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="addTradeLot()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
               <span>+ Ajouter un Corps d'État</span>
             </button>
-            <button onclick="switchTab(3)" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-xs">
-              Générer le Devis & PDF →
-            </button>
+            <button onclick="switchTab(3)" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-xs">Générer le Devis & PDF →</button>
           </div>
         </div>
-
         <div id="trades-hierarchy-container" class="space-y-5"></div>
       </div>
 
-      <!-- BLOC C : GALERIE DES CHOIX FINAUX DU CLIENT (PHOTOS PAR PIÈCE & TÂCHE) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-200">
           <div class="flex items-center gap-2.5">
@@ -456,53 +372,32 @@
               <p class="text-xs text-slate-500">Visuels validés pièce par pièce (pilotent l'esthétique des matériaux dans l'animation 3D)</p>
             </div>
           </div>
-
-          <button onclick="addClientChoiceCard()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-            <span>+ Ajouter un visuel de choix client</span>
-          </button>
+          <button onclick="addClientChoiceCard()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ Ajouter un visuel de choix client</button>
         </div>
-
         <div id="client-choices-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
       </div>
-
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- PARTIE 3 : PRÉSENTATION DU DEVIS & SAUVEGARDE DIRECTE EN PDF          -->
-    <!-- ===================================================================== -->
+    <!-- PARTIE 3 : PRÉSENTATION DU DEVIS & SAUVEGARDE DIRECTE EN PDF -->
     <section id="section-3" class="hidden space-y-5">
-
-      <!-- Barre d'actions Devis + Bouton Sauvegarder en PDF -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 class="text-base font-bold text-slate-900">Présentation Officielle du Devis & Export PDF Direct</h2>
           <p class="text-xs text-slate-500">Mise en page conforme au modèle SARL Denis Bonot — téléchargement direct en fichier .pdf</p>
         </div>
-
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
             <button onclick="setDevisDisplayMode('classic')" id="devis-mode-classic" class="devis-mode-btn px-3 py-1.5 rounded-lg font-bold bg-white text-slate-900 shadow-xs">Vue Client (Modèle Denis Bonot)</button>
             <button onclick="setDevisDisplayMode('detailed')" id="devis-mode-detailed" class="devis-mode-btn px-3 py-1.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900">Vue Détaillée (Temps + MO/Mat.)</button>
           </div>
-
-          <!-- BOUTON SAUVEGARDER EN PDF DIRECT -->
           <button onclick="exportDevisToPDF()" id="btn-save-pdf" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition flex items-center gap-2 shadow-md">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
             <span id="lbl-save-pdf">Sauvegarder en PDF</span>
           </button>
-
-          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-            <span>Imprimer</span>
-          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Imprimer</button>
         </div>
       </div>
 
-      <!-- Feuille A4 Devis Style SARL DENIS BONOT -->
       <div id="print-devis-area" class="bg-white rounded-2xl shadow-md border border-slate-300 p-6 sm:p-10 max-w-5xl mx-auto text-slate-900">
-
-        <!-- En-tête Société & N° Devis -->
         <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-5">
           <div class="space-y-0.5 text-xs sm:text-sm">
             <div class="flex items-center gap-3 mb-1">
@@ -514,7 +409,6 @@
             <div id="devis-comp-email" class="text-slate-700">dbonot@aol.com</div>
             <div class="pt-2 font-extrabold text-sm sm:text-base text-slate-900">Devis n° <span id="devis-doc-number">29/1226</span></div>
           </div>
-
           <div class="text-left sm:text-right space-y-2">
             <div id="devis-city-date" class="text-xs sm:text-sm font-semibold text-slate-800">Paris, le 2 Décembre 2026</div>
             <div class="text-[11px] font-mono bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg inline-block">
@@ -522,35 +416,26 @@
             </div>
           </div>
         </div>
-
-        <!-- Deux encadrés arrondis : Adresse du chantier & Adresse de facturation -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-4">
           <div class="border-2 border-slate-800 rounded-2xl p-4 min-h-[115px]">
             <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Adresse du chantier</div>
             <div id="devis-box-client-name" class="font-bold text-sm text-slate-900">Mr et Me Bonnechère</div>
-            <div id="devis-box-site-addr" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line mt-0.5">30 rue Cambronne
-75015 Paris</div>
-            <div id="devis-box-client-contact" class="text-xs text-slate-600 mt-1">cm.bonnechere@gmail.com</div>
+            <div id="devis-box-site-addr" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line mt-0.5"></div>
+            <div id="devis-box-client-contact" class="text-xs text-slate-600 mt-1"></div>
           </div>
-
           <div class="border-2 border-slate-800 rounded-2xl p-4 min-h-[115px]">
             <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Adresse de facturation</div>
             <div id="devis-box-billing-name" class="font-bold text-sm text-slate-900">Mr et Me Bonnechère</div>
-            <div id="devis-box-billing-addr" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line mt-0.5">30 rue Cambronne
-75015 Paris</div>
+            <div id="devis-box-billing-addr" class="text-xs sm:text-sm text-slate-800 whitespace-pre-line mt-0.5"></div>
           </div>
         </div>
-
-        <!-- Bandeau encadré : Descriptif des travaux -->
         <div class="border-2 border-slate-800 rounded-xl px-4 py-2.5 my-5 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="font-extrabold text-sm uppercase tracking-wide">Descriptif des travaux : </span>
-            <span id="devis-work-object" class="font-semibold text-sm text-slate-800">Travaux appartement 110m2 tous corps d’états</span>
+            <span id="devis-work-object" class="font-semibold text-sm text-slate-800"></span>
           </div>
-          <span id="devis-duration-badge" class="text-xs font-bold text-slate-600">Durée prévisionnelle : 0 h</span>
+          <span id="devis-duration-badge" class="text-xs font-bold text-slate-600"></span>
         </div>
-
-        <!-- Tableau Principal Corps d'état par Corps d'état -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse border border-slate-800 text-xs sm:text-sm">
             <thead>
@@ -565,20 +450,14 @@
             <tbody id="devis-body-rows"></tbody>
           </table>
         </div>
-
-        <!-- Mentions Assurances & Tableau Récapitulatif Financier -->
         <div class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           <div class="md:col-span-7 space-y-3 text-xs text-slate-700">
-            <div id="devis-legal-insurance" class="whitespace-pre-line leading-relaxed">Devis gratuit, valable 3 mois.
-Les prix TTC sont établis sur la base des taux de TVA en vigueur à la date de remise de l'offre. Toute variation de ces taux sera répercutée sur les prix.
-Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance MAAF, située à Niort, valable en France métropolitaine.</div>
-
+            <div id="devis-legal-insurance" class="whitespace-pre-line leading-relaxed"></div>
             <div class="border border-slate-400 rounded-xl p-3 bg-slate-50">
               <div class="font-bold text-slate-900 mb-1">Conditions de règlement :</div>
-              <div id="devis-payment-terms" class="whitespace-pre-line text-slate-700">30% à la commande ; solde à la livraison du chantier.</div>
+              <div id="devis-payment-terms" class="whitespace-pre-line text-slate-700"></div>
             </div>
           </div>
-
           <div class="md:col-span-5">
             <table class="w-full border-collapse border border-slate-800 text-xs">
               <thead>
@@ -596,35 +475,17 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
                 </tr>
               </tbody>
             </table>
-
             <table class="w-full border-collapse border border-slate-800 text-xs sm:text-sm mt-3">
               <tbody>
-                <tr>
-                  <td class="border border-slate-400 py-2 px-3 font-bold bg-slate-50">Total HT</td>
-                  <td class="border border-slate-400 py-2 px-3 text-right font-bold" id="devis-sum-ht">0,00 €</td>
-                </tr>
-                <tr>
-                  <td class="border border-slate-400 py-2 px-3 font-semibold bg-slate-50">TVA (<span id="devis-sum-tva-pct">10</span> %)</td>
-                  <td class="border border-slate-400 py-2 px-3 text-right font-semibold" id="devis-sum-tva">0,00 €</td>
-                </tr>
-                <tr class="bg-slate-900 text-white font-extrabold">
-                  <td class="border border-slate-800 py-2.5 px-3">Total TTC</td>
-                  <td class="border border-slate-800 py-2.5 px-3 text-right text-base" id="devis-sum-ttc">0,00 €</td>
-                </tr>
-                <tr>
-                  <td class="border border-slate-400 py-1.5 px-3 text-slate-600">Acompte à la commande (30 %)</td>
-                  <td class="border border-slate-400 py-1.5 px-3 text-right font-semibold text-slate-700" id="devis-sum-deposit">0,00 €</td>
-                </tr>
-                <tr class="bg-amber-50 font-extrabold text-slate-900">
-                  <td class="border border-slate-800 py-2 px-3">Net à payer</td>
-                  <td class="border border-slate-800 py-2 px-3 text-right text-base" id="devis-sum-net">0,00 €</td>
-                </tr>
+                <tr><td class="border border-slate-400 py-2 px-3 font-bold bg-slate-50">Total HT</td><td class="border border-slate-400 py-2 px-3 text-right font-bold" id="devis-sum-ht">0,00 €</td></tr>
+                <tr><td class="border border-slate-400 py-2 px-3 font-semibold bg-slate-50">TVA (<span id="devis-sum-tva-pct">10</span> %)</td><td class="border border-slate-400 py-2 px-3 text-right font-semibold" id="devis-sum-tva">0,00 €</td></tr>
+                <tr class="bg-slate-900 text-white font-extrabold"><td class="border border-slate-800 py-2.5 px-3">Total TTC</td><td class="border border-slate-800 py-2.5 px-3 text-right text-base" id="devis-sum-ttc">0,00 €</td></tr>
+                <tr><td class="border border-slate-400 py-1.5 px-3 text-slate-600">Acompte à la commande (30 %)</td><td class="border border-slate-400 py-1.5 px-3 text-right font-semibold text-slate-700" id="devis-sum-deposit">0,00 €</td></tr>
+                <tr class="bg-amber-50 font-extrabold text-slate-900"><td class="border border-slate-800 py-2 px-3">Net à payer</td><td class="border border-slate-800 py-2 px-3 text-right text-base" id="devis-sum-net">0,00 €</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-
-        <!-- Double encadré Signatures -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-6">
           <div class="border border-slate-800 rounded-xl p-3.5 h-28 flex flex-col justify-between text-xs">
             <div class="font-bold text-slate-800">Pour l'entreprise (signature et cachet) :</div>
@@ -635,131 +496,79 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             <div class="text-slate-400 italic">Date et signature :</div>
           </div>
         </div>
-
-        <!-- Pied de page légal complet -->
         <div class="mt-6 pt-3 border-t border-slate-300 text-[10.5px] text-slate-600 space-y-1 text-center">
-          <p id="devis-reserve-clause">Réserve de propriété : en application de la loi du 12/05/1980, le vendeur conserve la propriété pleine et entière des marchandises vendues jusqu'au paiement complet du prix fixé.</p>
-          <p id="devis-legal-footer" class="font-bold text-slate-800">Capital 2 000 Euros • n° Siren 794 391 086 • n° Siret 794 391 086 00012 • n° TVA FR58 794 391 086</p>
+          <p id="devis-reserve-clause"></p>
+          <p id="devis-legal-footer" class="font-bold text-slate-800"></p>
         </div>
-
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- PARTIE 4 : VIDÉO ANIMATION 3D HAUTE DÉFINITION (8 ÉTAPES MATÉRIAUX)   -->
-    <!-- ===================================================================== -->
+    <!-- PARTIE 4 : VIDÉO ANIMATION 3D HAUTE DÉFINITION (8 ÉTAPES MATÉRIAUX) -->
     <section id="section-4" class="hidden space-y-4">
-
       <div id="video-stage-wrapper" class="bg-slate-950 rounded-2xl shadow-xl border border-slate-800 overflow-hidden flex flex-col">
-
-        <!-- Barre supérieure de contrôle 3D -->
         <div class="bg-slate-900/95 px-3.5 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span class="text-xs font-bold text-slate-300 hidden sm:inline">Pièce animée :</span>
-            <select id="anim-room-select" onchange="selectAnimatedRoom(this.value)" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
-
-            <select id="anim-camera-select" onchange="set3DCameraPreset(this.value)" class="bg-slate-800 text-sky-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <select id="anim-room-select" onchange="selectAnimatedRoom(this.value)" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold"></select>
+            <select id="anim-camera-select" onchange="set3DCameraPreset(this.value)" class="bg-slate-800 text-sky-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
               <option value="orbit">Caméra : 3D Orbitale libre (souris)</option>
               <option value="iso">Caméra : Isométrique Architecte</option>
               <option value="eye">Caméra : Visite Intérieure (Hauteur d'œil)</option>
               <option value="top">Caméra : Vue Plongeante Plan</option>
             </select>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-[11px]">
               <button onclick="setAnimSpeed(0.5)" id="spd-0.5" class="spd-btn px-2 py-0.5 rounded font-semibold text-slate-300 hover:text-white">0.5x</button>
               <button onclick="setAnimSpeed(1)" id="spd-1" class="spd-btn px-2 py-0.5 rounded font-semibold bg-amber-600 text-white">1x</button>
               <button onclick="setAnimSpeed(2)" id="spd-2" class="spd-btn px-2 py-0.5 rounded font-semibold text-slate-300 hover:text-white">2x</button>
             </div>
-
             <button onclick="toggleWebmRecording()" id="btn-rec-webm" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
               <span id="rec-dot" class="w-2 h-2 rounded-full bg-white"></span>
               <span id="rec-text">Enregistrer vidéo (.webm)</span>
             </button>
-
-            <button onclick="toggleFullscreenStage()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" /></svg>
-              <span>Plein Écran</span>
-            </button>
+            <button onclick="toggleFullscreenStage()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">Plein Écran</button>
           </div>
         </div>
-
-        <!-- Scène WebGL Three.js + HUD Compact Chrono & Coût -->
         <div id="threejs-container" class="relative w-full bg-slate-900 select-none cursor-grab active:cursor-grabbing" style="min-height: 510px; height: 67vh; max-height: 740px;">
           <canvas id="threejs-canvas" class="w-full h-full block"></canvas>
-
-          <!-- HUD COMPACT (Chrono + Horaire + Coût en temps réel dans le coin haut droit) -->
           <div class="absolute top-3 right-3 w-[205px] bg-slate-950/90 backdrop-blur-md text-white rounded-xl border border-slate-700/90 shadow-2xl p-2.5 pointer-events-none">
             <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
               <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-400">Chrono & Coût Chantier</span>
               <span id="hud-stage-idx" class="text-[9px] font-bold bg-amber-600 px-1.5 py-0.2 rounded">1/8</span>
             </div>
-
-            <div id="hud-stage-lot" class="text-[9.5px] font-bold text-sky-300 uppercase truncate">Étape 1 — Protection & Curage</div>
-            <div id="hud-stage-desc" class="text-[10px] font-semibold text-white leading-tight line-clamp-2 mb-1.5">Bâchage et démolition</div>
-
+            <div id="hud-stage-lot" class="text-[9.5px] font-bold text-sky-300 uppercase truncate"></div>
+            <div id="hud-stage-desc" class="text-[10px] font-semibold text-white leading-tight line-clamp-2 mb-1.5"></div>
             <div class="bg-slate-900/90 rounded-lg p-1.5 space-y-0.5 text-[9.5px] border border-slate-800">
-              <div class="flex justify-between">
-                <span class="text-slate-400">Chrono :</span>
-                <span id="hud-chrono-days" class="font-bold text-amber-300">Jour 1 — 0 h</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Main-d'Œuvre :</span>
-                <span id="hud-cost-mo" class="font-semibold text-sky-300">0 €</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">Matériel :</span>
-                <span id="hud-cost-mat" class="font-semibold text-emerald-300">0 €</span>
-              </div>
-              <div class="flex justify-between items-center border-t border-slate-800 pt-1 mt-0.5">
-                <span class="font-bold text-slate-200">CUMUL PIÈCE :</span>
-                <span id="hud-cost-room" class="text-[11px] font-extrabold text-amber-400">0 €</span>
-              </div>
-              <div class="flex justify-between text-[8.5px] text-slate-400 pt-0.5">
-                <span>Cumul global devis :</span>
-                <span id="hud-cost-global" class="font-semibold text-slate-300">0 € HT</span>
-              </div>
+              <div class="flex justify-between"><span class="text-slate-400">Chrono :</span><span id="hud-chrono-days" class="font-bold text-amber-300"></span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Main-d'Œuvre :</span><span id="hud-cost-mo" class="font-semibold text-sky-300"></span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Matériel :</span><span id="hud-cost-mat" class="font-semibold text-emerald-300"></span></div>
+              <div class="flex justify-between items-center border-t border-slate-800 pt-1 mt-0.5"><span class="font-bold text-slate-200">CUMUL PIÈCE :</span><span id="hud-cost-room" class="text-[11px] font-extrabold text-amber-400"></span></div>
+              <div class="flex justify-between text-[8.5px] text-slate-400 pt-0.5"><span>Cumul global devis :</span><span id="hud-cost-global" class="font-semibold text-slate-300"></span></div>
             </div>
           </div>
-
-          <!-- Légende des matériaux visibles sur l'étape en cours (bas gauche) -->
           <div class="absolute bottom-3 left-3 bg-slate-950/85 backdrop-blur border border-slate-700/80 rounded-lg px-3 py-1.5 text-[10.5px] text-slate-200 flex flex-wrap items-center gap-2.5 pointer-events-none max-w-[75%]">
-            <span id="hud-room-dims-badge" class="font-bold text-amber-300">Salle de bain 1 : 2.30m × 1.60m × 2.50m</span>
+            <span id="hud-room-dims-badge" class="font-bold text-amber-300"></span>
             <span class="text-slate-500">|</span>
-            <span id="hud-materials-legend" class="text-emerald-300 font-medium">Matériaux : Rails R48, Laine de verre, BA13 hydro</span>
+            <span id="hud-materials-legend" class="text-emerald-300 font-medium"></span>
           </div>
         </div>
-
-        <!-- Timeline interactive des 8 phases de construction -->
         <div class="bg-slate-900 px-4 pt-2.5 pb-2 border-t border-slate-800">
           <div id="anim-timeline-bars" class="flex items-center gap-1.5 w-full h-2.5 cursor-pointer"></div>
           <div class="flex justify-between text-[10px] text-slate-400 mt-1">
             <span>1. Protection & Curage</span>
-            <span id="anim-timeline-caption" class="text-slate-200 font-semibold">Étape 1/8 : Protection des sols et curage</span>
+            <span id="anim-timeline-caption" class="text-slate-200 font-semibold"></span>
             <span>8. Équipements & Finitions</span>
           </div>
         </div>
-
-        <!-- Contrôles de lecture -->
         <div class="bg-slate-950 px-4 py-2.5 flex flex-wrap items-center justify-center gap-2.5">
-          <button onclick="restart3DAnim()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-            ↺ Début
-          </button>
-          <button onclick="prev3DStage()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-            ← Étape préc.
-          </button>
-          <button onclick="toggle3DPlay()" id="btn-3d-play" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-extrabold transition flex items-center gap-2 shadow-md">
-            <span id="lbl-3d-play">▶ Lancer la vidéo 3D</span>
-          </button>
-          <button onclick="next3DStage()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-            Étape suiv. →
-          </button>
+          <button onclick="restart3DAnim()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">↺ Début</button>
+          <button onclick="prev3DStage()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">← Étape préc.</button>
+          <button onclick="toggle3DPlay()" id="btn-3d-play" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md"><span id="lbl-3d-play">▶ Lancer la vidéo 3D</span></button>
+          <button onclick="next3DStage()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Étape suiv. →</button>
         </div>
       </div>
-
-      <!-- Rappel des tâches & choix clients de la pièce sélectionnée sous la vidéo -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
           <h3 class="text-xs font-extrabold uppercase text-slate-700 mb-2.5">Prestations chiffrées pour cette pièce (Corps d'état concernés)</h3>
@@ -770,7 +579,82 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
           <div id="anim-room-choices-summary" class="grid grid-cols-3 gap-2"></div>
         </div>
       </div>
+    </section>
 
+    <!-- PARTIE 5 : EXPORT / IMPORT JSON (TRANSFERT MAC ↔ IPHONE 15 PAR MAIL) -->
+    <section id="section-5" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-200 pb-3.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm">↓</div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Export JSON Complet du Dossier Client</h2>
+              <p class="text-xs text-slate-500">Indexé par l'email client (cloisons, pièces, lots, devis, photos choix)</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
+            <div class="flex justify-between"><span class="text-slate-500">Clé email :</span><span id="json-export-email" class="font-mono font-extrabold text-sky-800"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Client & Devis :</span><span id="json-export-meta" class="font-bold text-slate-900"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Taille estimée :</span><span id="json-export-size" class="font-mono font-semibold text-slate-700"></span></div>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="downloadActiveClientJson()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Télécharger le dossier (.json)</button>
+            <button onclick="copyActiveClientJson()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Copier JSON</button>
+            <button onclick="shareActiveClientJson()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Partager (AirDrop / Mail iPhone)</button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Aperçu JSON du dossier courant</label>
+            <textarea id="json-export-preview" rows="12" readonly class="w-full rounded-xl border border-slate-300 bg-slate-950 text-emerald-300 font-mono text-[11px] p-3"></textarea>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-200 pb-3.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-sm">↑</div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Import & Retrouver un Dossier par Email</h2>
+              <p class="text-xs text-slate-500">Accepte un export V1.5, un dossier V1.4 seul, ou une sauvegarde complète tableau [...]</p>
+            </div>
+          </div>
+
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 space-y-2">
+            <label class="block text-xs font-extrabold text-sky-900">Retrouver un dossier existant par email</label>
+            <div class="flex gap-2">
+              <input type="email" id="json-lookup-email" placeholder="ex: cm.bonnechere@gmail.com" class="flex-1 rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs font-mono" />
+              <button onclick="lookupProjectByEmailAndLoad()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">Charger par email</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">1. Importer un fichier .json</label>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-amber-500 rounded-xl p-4 bg-slate-50 cursor-pointer transition text-center">
+              <span class="text-xs font-bold text-slate-800">Choisir un fichier dossier client (.json)</span>
+              <span class="text-[11px] text-slate-500 mt-0.5">Safari Mac / Fichiers iPhone 15</span>
+              <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleJsonFileUpload(event)" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="json-overwrite-same-email" checked class="rounded text-amber-600" />
+              <span>Remplacer le dossier local si même email</span>
+            </label>
+            <span id="json-import-status" class="font-mono text-[11px] text-slate-500">En attente d'un JSON</span>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">2. Ou coller le contenu JSON directement</label>
+            <textarea id="json-import-textarea" rows="8" placeholder='{"schema":"sarl_denis_bonot_dossier_v1","emailKey":"client@gmail.com","project":{...}}' class="w-full rounded-xl border border-slate-300 font-mono text-[11px] p-3"></textarea>
+            <div class="flex gap-2">
+              <button onclick="importProjectFromTextarea()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition">Importer & Activer le dossier</button>
+              <button onclick="document.getElementById('json-import-textarea').value=''" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Vider</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -780,8 +664,12 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
     // 1. CONSTANTES, VISUELS DE RÉFÉRENCE & DONNÉES DE CLOISONS INTERACTIVES
     // =========================================================================
     const STORAGE_KEY_V14 = 'sarl_denis_bonot_v1_4_projects';
+    const JSON_SCHEMA_ID = 'sarl_denis_bonot_dossier_v1';
 
-    // Génère des visuels SVG réalistes embarqués pour les 3 choix clients du dossier Bonnechère
+    function normalizeEmailKey(email) {
+      return (email || '').trim().toLowerCase();
+    }
+
     function buildReferenceChoiceSvgDataUrl(kind) {
       let svg = '';
       if (kind === 'sdb') {
@@ -836,7 +724,6 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
-    // Plan Actuel (Avant) fixe fidèle au plan Bonnechère avant travaux
     function getVectorPlanBeforeSvg() {
       return `<svg viewBox="0 0 560 390" class="w-full h-auto max-h-[385px] border border-slate-300 rounded-lg bg-white">
         <defs>
@@ -845,57 +732,40 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
           </pattern>
         </defs>
         <rect width="560" height="390" fill="url(#gridBefore)"/>
-        <!-- Enveloppe extérieure : 863 cm x 1351 cm -->
         <rect x="35" y="26" width="490" height="330" fill="none" stroke="#1e293b" stroke-width="4.5"/>
-
-        <!-- Haut : Chambre 4 (275), Salon (386), Cuisine fermée (186) -->
         <rect x="35" y="26" width="156" height="160" fill="#fefce8" stroke="#1e293b" stroke-width="2.5"/>
         <text x="113" y="100" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Chambre 4</text>
         <text x="113" y="116" font-size="10" text-anchor="middle" fill="#475569">17,02 m² (275×652)</text>
-
         <rect x="191" y="26" width="222" height="160" fill="#eff6ff" stroke="#1e293b" stroke-width="2.5"/>
         <text x="302" y="100" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#1e293b">Salon</text>
         <text x="302" y="116" font-size="10" text-anchor="middle" fill="#475569">25,67 m² (386×653)</text>
-
         <rect x="413" y="26" width="112" height="128" fill="#fff1f2" stroke="#e11d48" stroke-width="2.8"/>
         <text x="469" y="86" font-size="11" font-weight="bold" text-anchor="middle" fill="#9f1239">Cuisine fermée</text>
         <text x="469" y="102" font-size="10" text-anchor="middle" fill="#be123c">8,57 m² (186)</text>
-
-        <!-- Bande centrale : Sdb 2, Sdb 1, Entrée -->
         <rect x="35" y="186" width="102" height="64" fill="#f0fdf4" stroke="#1e293b" stroke-width="2"/>
         <text x="86" y="216" font-size="10.5" font-weight="bold" text-anchor="middle">Sdb 2</text>
         <text x="86" y="230" font-size="9.5" text-anchor="middle">4,33 m²</text>
-
         <rect x="191" y="186" width="102" height="50" fill="#f0fdf4" stroke="#1e293b" stroke-width="2"/>
         <text x="242" y="209" font-size="10.5" font-weight="bold" text-anchor="middle">Sdb 1</text>
         <text x="242" y="223" font-size="9.5" text-anchor="middle">3,69 m²</text>
-
         <rect x="293" y="186" width="46" height="50" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
         <text x="316" y="214" font-size="9" text-anchor="middle">1,19 m²</text>
-
         <rect x="413" y="154" width="112" height="96" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
         <text x="469" y="198" font-size="10" font-weight="bold" text-anchor="middle">Entrée / Dég.</text>
         <text x="469" y="213" font-size="9" text-anchor="middle">4,36 m² + 3,41 m²</text>
-
-        <!-- Bas : Chambre 3 (280), Chambre 2 (277), Chambre 1 (286) -->
         <rect x="35" y="250" width="160" height="106" fill="#fefce8" stroke="#1e293b" stroke-width="2.5"/>
         <text x="115" y="300" font-size="11.5" font-weight="bold" text-anchor="middle">Chambre 3</text>
         <text x="115" y="315" font-size="10" text-anchor="middle" fill="#475569">12,82 m² (280×453)</text>
-
         <rect x="195" y="250" width="162" height="106" fill="#fefce8" stroke="#1e293b" stroke-width="2.5"/>
         <text x="276" y="300" font-size="11.5" font-weight="bold" text-anchor="middle">Chambre 2</text>
         <text x="276" y="315" font-size="10" text-anchor="middle" fill="#475569">12,71 m² (277×453)</text>
-
         <rect x="357" y="250" width="168" height="106" fill="#fefce8" stroke="#1e293b" stroke-width="2.5"/>
         <text x="441" y="300" font-size="11.5" font-weight="bold" text-anchor="middle">Chambre 1</text>
         <text x="441" y="315" font-size="10" text-anchor="middle" fill="#475569">11,80 m² (286×453)</text>
-
         <text x="280" y="376" font-size="11" font-weight="bold" text-anchor="middle" fill="#334155">PLAN ACTUEL — Total 110 m² (Largeur 863 cm)</text>
       </svg>`;
     }
 
-    // Définition par défaut des cloisons déplaçables du Plan Cible (Après)
-    // Coordonnées en cm sur l'enveloppe 867 cm (largeur) × 1351 cm (hauteur)
     function createDefaultTargetPartitions() {
       return [
         { id: 'w_ch4_v', label: 'Cloison Chambre 4 / Verrière 304', x1: 275, y1: 0, x2: 275, y2: 652, hasDoor: true, isGlass: true },
@@ -914,9 +784,6 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       ];
     }
 
-    // =========================================================================
-    // 2. DONNÉES COMPLÈTES DU DOSSIER BONNECHÈRE (DEVIS N° 29/1226)
-    // =========================================================================
     function createBonnechereDemoProject() {
       return {
         projectId: 'proj_bonnechere_29_1226',
@@ -966,9 +833,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
         ],
         trades: [
           {
-            id: 'lot_1',
-            lotNumber: 1,
-            name: 'DÉMOLITION & PROTECTION',
+            id: 'lot_1', lotNumber: 1, name: 'DÉMOLITION & PROTECTION',
             tasks: [
               { id: 't1_0', roomName: 'Parties communes', desc: 'Protection des sols parties communes avant chantier', qty: 1, unit: 'fft', hours: 2, moCost: 100, matCost: 0, isMaterial: false },
               { id: 't1_1', roomName: 'Cuisine', desc: 'Dépose éléments haut et bas + plomberie + carrelages murs', qty: 1, unit: 'ens', hours: 8, moCost: 450, matCost: 0, isMaterial: false },
@@ -980,9 +845,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             ]
           },
           {
-            id: 'lot_2',
-            lotNumber: 2,
-            name: 'CLOISONS BA13 & PORTES',
+            id: 'lot_2', lotNumber: 2, name: 'CLOISONS BA13 & PORTES',
             tasks: [
               { id: 't2_1', roomName: 'Toilette', desc: "Création d’un espace toilette 130×100 extérieur + pose d’un bâti porte 73", qty: 1, unit: 'ens', hours: 8, moCost: 480, matCost: 0, isMaterial: false },
               { id: 't2_2', roomName: 'Entrée & Couloir', desc: 'Création petit faux plafond hauteur 5 à 7 cm entrée et petit couloir', qty: 9, unit: 'm²', hours: 6, moCost: 340, matCost: 0, isMaterial: false },
@@ -992,9 +855,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             ]
           },
           {
-            id: 'lot_3',
-            lotNumber: 3,
-            name: 'ÉLECTRICITÉ (Norme NF C 15-100)',
+            id: 'lot_3', lotNumber: 3, name: 'ÉLECTRICITÉ (Norme NF C 15-100)',
             tasks: [
               { id: 't3_1', roomName: 'Entrée / Tableau', desc: 'Reprise totale installation normes C15-100, disjoncteur général 43A/500mA, tableau 2 rangées + 2 différentiels 30mA + disjoncteurs 10/16/20/32A + PC tableau box (15 lignes)', qty: 1, unit: 'ens', hours: 14, moCost: 850, matCost: 0, isMaterial: false },
               { id: 't3_2', roomName: 'Ensemble appartement', desc: 'Installation encastrée et plinthes MDF : interrupteurs, prises et liaisons câbles totalisant 35 points (2 alim., four, plaque, PC, 7 points lumineux, 8 interrupteurs)', qty: 35, unit: 'pts', hours: 32, moCost: 2800, matCost: 0, isMaterial: false },
@@ -1003,9 +864,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             ]
           },
           {
-            id: 'lot_4',
-            lotNumber: 4,
-            name: 'PLOMBERIE',
+            id: 'lot_4', lotNumber: 4, name: 'PLOMBERIE',
             tasks: [
               { id: 't4_1', roomName: 'Cuisine', desc: 'Création des arrivées eau chaude et eau froide cuisine évier, lave-vaisselle + vidanges PVC', qty: 1, unit: 'ens', hours: 8, moCost: 520, matCost: 0, isMaterial: false },
               { id: 't4_2', roomName: '2x Salles de bain', desc: 'Encastrement des arrivées eau chaude et eau froide salles de bains (douche et machine à laver) + vidanges PVC + déplacement raccordement sèche-serviette', qty: 2, unit: 'ens', hours: 12, moCost: 780, matCost: 0, isMaterial: false },
@@ -1014,9 +873,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             ]
           },
           {
-            id: 'lot_5',
-            lotNumber: 5,
-            name: 'SANITAIRE & CARRELAGE',
+            id: 'lot_5', lotNumber: 5, name: 'SANITAIRE & CARRELAGE',
             tasks: [
               { id: 't5_1', roomName: 'Salles de bain 1 & 2', desc: 'Ragréage sol salle de bain + pose carrelage murs et sols 24 m² + joints hydrofuges', qty: 24, unit: 'm²', hours: 22, moCost: 1450, matCost: 0, isMaterial: false },
               { id: 't5_2', roomName: 'Salles de bain 1 & 2', desc: 'Pose colonne et parois douche verre + raccordement meubles vasques cannelés, robinetteries, miroirs LED, luminaires et sèche-serviette + boîtier aération', qty: 2, unit: 'ens', hours: 10, moCost: 650, matCost: 0, isMaterial: false },
@@ -1025,9 +882,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             ]
           },
           {
-            id: 'lot_6',
-            lotNumber: 6,
-            name: 'PEINTURE (Plafonds 67 m² / Murs 200 m²)',
+            id: 'lot_6', lotNumber: 6, name: 'PEINTURE (Plafonds 67 m² / Murs 200 m²)',
             tasks: [
               { id: 't6_1', roomName: 'Ensemble appartement', desc: 'Application couche impression générale, révision fissures, rebouchage saignées élec/cloisons, pose toile de verre, 2 passes enduit gros + 2 passes enduit fin et ponçage', qty: 267, unit: 'm²', hours: 38, moCost: 2350, matCost: 0, isMaterial: false },
               { id: 't6_2', roomName: 'Ensemble appartement', desc: 'Application couche impression + peinture finition blanc mat plafonds (67 m²) et blanc velours murs (200 m²)', qty: 267, unit: 'm²', hours: 24, moCost: 1550, matCost: 0, isMaterial: false },
@@ -1035,18 +890,14 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             ]
           },
           {
-            id: 'lot_7',
-            lotNumber: 7,
-            name: 'SOLS',
+            id: 'lot_7', lotNumber: 7, name: 'SOLS',
             tasks: [
               { id: 't7_1', roomName: 'Chambres 1, 2 & 3', desc: 'Préparation des fonds et pose moquette dans les 3 chambres (total 45 m²)', qty: 45, unit: 'm²', hours: 14, moCost: 1800, matCost: 0, isMaterial: false },
               { id: 't7_m', roomName: 'Fournitures Lot 7', desc: 'Matériel : Moquette grand confort 45 m² + colle spéciale et barres de seuil', qty: 45, unit: 'm²', hours: 0, moCost: 0, matCost: 2000, isMaterial: true }
             ]
           },
           {
-            id: 'lot_8',
-            lotNumber: 8,
-            name: 'MENUISERIE & CUISINE',
+            id: 'lot_8', lotNumber: 8, name: 'MENUISERIE & CUISINE',
             tasks: [
               { id: 't8_1', roomName: 'Toilette & Salle de bain', desc: 'Création petit meuble 2 portes médium peint au-dessus des toilettes (niche H 27 cm) + tablette/tiroir sous machine à laver + étagères hautes', qty: 2, unit: 'ens', hours: 12, moCost: 750, matCost: 0, isMaterial: false },
               { id: 't8_2', roomName: 'Chambres & Entrée', desc: 'Création cache-radiateur chambre + déplacement/remaniage 2 mobiliers dressing (ajout 2 doubles portes médium) + assemblage 2 PAX rangements entrée', qty: 1, unit: 'ens', hours: 15, moCost: 950, matCost: 0, isMaterial: false },
@@ -1057,25 +908,19 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
         ],
         clientChoices: [
           {
-            id: 'ch_1',
-            roomName: 'Salle de bain 1 (Douche italienne)',
-            linkedLot: 'Lot 5 — Sanitaire & Carrelage',
+            id: 'ch_1', roomName: 'Salle de bain 1 (Douche italienne)', linkedLot: 'Lot 5 — Sanitaire & Carrelage',
             title: 'Douche italienne travertin, niche LED & meuble bois cannelé',
             notes: 'Carrelage effet pierre travertin grand format, paroi vitrée toute hauteur, robinetterie laiton brossé, miroir rond rétroéclairé.',
             imageUrl: buildReferenceChoiceSvgDataUrl('sdb')
           },
           {
-            id: 'ch_2',
-            roomName: 'Toilette suspendu (Création)',
-            linkedLot: 'Lot 4 & 5 — Plomberie / Sanitaire',
+            id: 'ch_2', roomName: 'Toilette suspendu (Création)', linkedLot: 'Lot 4 & 5 — Plomberie / Sanitaire',
             title: 'WC suspendu Geberit, niche papier peint végétal & lave-mains bois',
             notes: 'Habillage bâti en grès cérame beige, niche supérieure décor feuillage gris, plaque chromée double touche et lave-mains suspendu.',
             imageUrl: buildReferenceChoiceSvgDataUrl('wc')
           },
           {
-            id: 'ch_3',
-            roomName: 'Cuisine / Salon ouvert',
-            linkedLot: 'Lot 8 — Menuiserie & Cuisine',
+            id: 'ch_3', roomName: 'Cuisine / Salon ouvert', linkedLot: 'Lot 8 — Menuiserie & Cuisine',
             title: 'Cuisine d’angle chêne naturel, façades vitrées & plan anthracite',
             notes: 'Meubles hauts et bas décor chêne, caissons et plan de travail gris anthracite, éclairage LED intégré sous meubles hauts.',
             imageUrl: buildReferenceChoiceSvgDataUrl('cuisine')
@@ -1085,7 +930,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
     }
 
     // =========================================================================
-    // 3. GESTION DES PROJETS & LOCALSTORAGE
+    // 2. GESTION DES PROJETS & LOCALSTORAGE
     // =========================================================================
     let projectsList = [];
     let currentProject = null;
@@ -1100,6 +945,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
           if (Array.isArray(parsed) && parsed.length > 0) {
             projectsList = parsed;
             currentProject = JSON.parse(JSON.stringify(projectsList[0]));
+            if (!currentProject.plans) currentProject.plans = {};
             if (!currentProject.plans.targetPartitions) {
               currentProject.plans.targetPartitions = createDefaultTargetPartitions();
             }
@@ -1114,24 +960,23 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
 
     function saveCurrentProject(notify = false) {
       currentProject.updatedAt = new Date().toISOString();
-      const emailKey = (currentProject.client.email || '').trim().toLowerCase();
+      const emailKey = normalizeEmailKey(currentProject.client.email);
       const idx = projectsList.findIndex(p =>
         p.projectId === currentProject.projectId ||
-        (emailKey && (p.client.email || '').trim().toLowerCase() === emailKey)
+        (emailKey && normalizeEmailKey(p.client?.email) === emailKey)
       );
       const snapshot = JSON.parse(JSON.stringify(currentProject));
-      if (idx >= 0) {
-        projectsList[idx] = snapshot;
-      } else {
-        projectsList.unshift(snapshot);
-      }
+      if (idx >= 0) projectsList[idx] = snapshot;
+      else projectsList.unshift(snapshot);
+
       try {
         localStorage.setItem(STORAGE_KEY_V14, JSON.stringify(projectsList));
         if (notify) showToast(`Dossier enregistré (${currentProject.client.email})`, 'success');
       } catch (e) {
-        if (notify) showToast('Limite de stockage navigateur atteinte', 'warning');
+        if (notify) showToast('Limite de stockage navigateur atteinte — utilisez Export JSON', 'warning');
       }
       renderClientDirectory();
+      refreshJsonExportPanel();
     }
 
     function resetDemoBonnechere() {
@@ -1159,6 +1004,198 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       saveCurrentProject(false);
       populateAllUI();
       showToast(`Nouvelle fiche créée (${newProj.client.email})`, 'success');
+    }
+
+    // =========================================================================
+    // 3. EXPORT / IMPORT JSON (MAC <-> IPHONE 15 PAR EMAIL)
+    // =========================================================================
+    function buildClientExportEnvelope(proj) {
+      const clean = JSON.parse(JSON.stringify(proj));
+      const emailKey = normalizeEmailKey(clean.client?.email);
+      return {
+        schema: JSON_SCHEMA_ID,
+        exportedAt: new Date().toISOString(),
+        emailKey,
+        project: clean
+      };
+    }
+
+    function refreshJsonExportPanel() {
+      const preview = document.getElementById('json-export-preview');
+      if (!preview) return;
+      const envelope = buildClientExportEnvelope(currentProject);
+      const jsonStr = JSON.stringify(envelope, null, 2);
+      preview.value = jsonStr;
+      document.getElementById('json-export-email').textContent = envelope.emailKey || '(aucun email)';
+      document.getElementById('json-export-meta').textContent = `${currentProject.client.name || 'Client'} — ${currentProject.client.devisNumber || ''}`;
+      document.getElementById('json-export-size').textContent = `${(new Blob([jsonStr]).size / 1024).toFixed(1)} Ko`;
+    }
+
+    function getExportFilename(proj) {
+      const emailSlug = (normalizeEmailKey(proj.client?.email) || 'client').replace(/[^a-z0-9]+/g, '-');
+      const devisSlug = (proj.client?.devisNumber || 'dossier').replace(/[^a-z0-9]+/g, '-');
+      return `Dossier_${emailSlug}_${devisSlug}.json`;
+    }
+
+    function downloadActiveClientJson() {
+      saveCurrentProject(false);
+      const envelope = buildClientExportEnvelope(currentProject);
+      const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = getExportFilename(currentProject);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exporté : ${a.download}`, 'success');
+    }
+
+    async function copyActiveClientJson() {
+      saveCurrentProject(false);
+      const text = JSON.stringify(buildClientExportEnvelope(currentProject), null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('JSON copié dans le presse-papiers', 'success');
+      } catch (e) {
+        const ta = document.getElementById('json-export-preview');
+        ta.select();
+        document.execCommand('copy');
+        showToast('JSON copié', 'success');
+      }
+    }
+
+    async function shareActiveClientJson() {
+      saveCurrentProject(false);
+      const envelope = buildClientExportEnvelope(currentProject);
+      const file = new File(
+        [JSON.stringify(envelope, null, 2)],
+        getExportFilename(currentProject),
+        { type: 'application/json' }
+      );
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: file.name });
+          showToast('Partage lancé', 'success');
+          return;
+        } catch (e) {}
+      }
+      downloadActiveClientJson();
+    }
+
+    function handleJsonFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const rawText = String(ev.target.result || '');
+        document.getElementById('json-import-textarea').value = rawText;
+        importJsonString(rawText, file.name);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function importProjectFromTextarea() {
+      const rawText = document.getElementById('json-import-textarea').value || '';
+      importJsonString(rawText, 'collage manuel');
+    }
+
+    function upsertImportedProject(candidate, overwrite) {
+      const emailKey = normalizeEmailKey(candidate.client?.email);
+      if (!emailKey) return null;
+      const existingIdx = projectsList.findIndex(p => normalizeEmailKey(p.client?.email) === emailKey);
+      const importedProject = JSON.parse(JSON.stringify(candidate));
+      importedProject.client.email = emailKey;
+      importedProject.updatedAt = new Date().toISOString();
+      if (!importedProject.plans) importedProject.plans = {};
+      if (!importedProject.plans.targetPartitions) importedProject.plans.targetPartitions = createDefaultTargetPartitions();
+
+      if (existingIdx >= 0 && overwrite) {
+        importedProject.projectId = projectsList[existingIdx].projectId;
+        projectsList[existingIdx] = importedProject;
+        return { project: importedProject, action: 'updated', emailKey };
+      } else {
+        if (existingIdx >= 0) importedProject.projectId = 'proj_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        projectsList.unshift(importedProject);
+        return { project: importedProject, action: 'added', emailKey };
+      }
+    }
+
+    function importJsonString(rawText, sourceLabel = 'JSON') {
+      const statusEl = document.getElementById('json-import-status');
+      try {
+        const parsed = JSON.parse(rawText);
+        const overwrite = document.getElementById('json-overwrite-same-email').checked;
+
+        // Supporte un backup complet V1.4 en tableau [...]
+        if (Array.isArray(parsed)) {
+          let count = 0;
+          let lastProj = null;
+          parsed.forEach(item => {
+            if (item && item.client && item.trades) {
+              const res = upsertImportedProject(item, overwrite);
+              if (res) { count++; lastProj = res.project; }
+            }
+          });
+          if (!count) {
+            statusEl.textContent = 'Aucun dossier valide dans le tableau';
+            showToast('Aucun dossier client reconnu dans ce fichier', 'warning');
+            return;
+          }
+          currentProject = JSON.parse(JSON.stringify(lastProj));
+          try { localStorage.setItem(STORAGE_KEY_V14, JSON.stringify(projectsList)); } catch (e) {}
+          populateAllUI();
+          statusEl.textContent = `${count} dossier(s) importé(s)`;
+          showToast(`${count} dossier(s) importé(s) depuis ${sourceLabel}`, 'success');
+          return;
+        }
+
+        // Supporte enveloppe V1.5 ou dossier brut V1.4
+        const candidate = (parsed && parsed.schema === JSON_SCHEMA_ID && parsed.project)
+          ? parsed.project
+          : (parsed && parsed.client && parsed.trades ? parsed : null);
+
+        if (!candidate) {
+          statusEl.textContent = 'Format JSON invalide';
+          showToast('Format JSON non reconnu', 'warning');
+          return;
+        }
+
+        const res = upsertImportedProject(candidate, overwrite);
+        if (!res) {
+          statusEl.textContent = 'Email manquant dans le JSON';
+          showToast('Impossible : aucun email client dans le JSON', 'warning');
+          return;
+        }
+
+        currentProject = JSON.parse(JSON.stringify(res.project));
+        try { localStorage.setItem(STORAGE_KEY_V14, JSON.stringify(projectsList)); } catch (e) {}
+        populateAllUI();
+        statusEl.textContent = `${res.action === 'updated' ? 'Mis à jour' : 'Ajouté'} : ${res.emailKey}`;
+        showToast(`Dossier ${res.emailKey} importé (${sourceLabel})`, 'success');
+      } catch (err) {
+        statusEl.textContent = 'Erreur de syntaxe JSON';
+        showToast('JSON invalide : vérifiez le fichier', 'warning');
+      }
+    }
+
+    function lookupProjectByEmailAndLoad() {
+      const targetEmail = normalizeEmailKey(document.getElementById('json-lookup-email').value);
+      if (!targetEmail) {
+        showToast('Saisissez un email client', 'warning');
+        return;
+      }
+      saveCurrentProject(false);
+      const found = projectsList.find(p => normalizeEmailKey(p.client?.email) === targetEmail);
+      if (!found) {
+        showToast(`Aucun dossier local pour ${targetEmail} — importez son .json`, 'warning');
+        return;
+      }
+      currentProject = JSON.parse(JSON.stringify(found));
+      populateAllUI();
+      showToast(`Dossier retrouvé et chargé : ${targetEmail}`, 'success');
     }
 
     // =========================================================================
@@ -1215,11 +1252,11 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
     }
 
     // =========================================================================
-    // 5. NAVIGATION ENTRE LES 4 ONGLETS
+    // 5. NAVIGATION ENTRE LES 5 ONGLETS
     // =========================================================================
     function switchTab(num) {
       currentTab = num;
-      [1, 2, 3, 4].forEach(i => {
+      [1, 2, 3, 4, 5].forEach(i => {
         const sec = document.getElementById(`section-${i}`);
         const btn = document.getElementById(`tab-btn-${i}`);
         if (i === num) {
@@ -1232,7 +1269,6 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
           btn.classList.add('text-slate-300');
         }
       });
-
       if (num === 2) {
         renderPlansArea();
         renderRoomsCards();
@@ -1244,6 +1280,9 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
         initOrResizeThreeScene();
         populateAnimRoomSelector();
         refresh3DSceneForSelectedRoom();
+      } else if (num === 5) {
+        refreshJsonExportPanel();
+        document.getElementById('json-lookup-email').value = currentProject.client.email || '';
       }
     }
 
@@ -1263,14 +1302,12 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       document.getElementById('comp-siret').value = c.siret || '';
       document.getElementById('comp-insurance').value = c.insurance || '';
       document.getElementById('comp-conditions').value = c.conditions || '';
-
       if (c.logoUrl) {
         document.getElementById('company-logo-preview').src = c.logoUrl;
         document.getElementById('company-logo-preview-wrap').classList.remove('hidden');
       } else {
         document.getElementById('company-logo-preview-wrap').classList.add('hidden');
       }
-
       const cl = currentProject.client;
       document.getElementById('cli-email').value = cl.email || '';
       document.getElementById('cli-name').value = cl.name || '';
@@ -1283,9 +1320,9 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       document.getElementById('cli-phone').value = cl.phone || '';
       document.getElementById('cli-tva-rate').value = String(cl.tvaRate || 10);
       document.getElementById('cli-deposit').value = cl.deposit || 0;
-
       updateHeaderAndBanner();
       renderClientDirectory();
+      refreshJsonExportPanel();
     }
 
     function syncCompanyData() {
@@ -1336,36 +1373,31 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       cl.tvaRate = parseFloat(document.getElementById('cli-tva-rate').value) || 10;
       cl.deposit = parseFloat(document.getElementById('cli-deposit').value) || 0;
       updateHeaderAndBanner();
+      refreshJsonExportPanel();
     }
 
     function renderClientDirectory() {
       const query = (document.getElementById('client-search-bar').value || '').toLowerCase().trim();
       const container = document.getElementById('client-directory-list');
       container.innerHTML = '';
-
       const filtered = projectsList.filter(p => {
         const hay = `${p.client.email} ${p.client.name} ${p.client.siteAddress} ${p.client.devisNumber}`.toLowerCase();
         return hay.includes(query);
       });
-
       document.getElementById('directory-count').textContent = projectsList.length;
-
       if (filtered.length === 0) {
         container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Aucun dossier trouvé pour « ${query} ».</div>`;
         return;
       }
-
       filtered.forEach(proj => {
         const isCurrent = proj.projectId === currentProject.projectId;
         let ht = 0;
         proj.trades.forEach(tr => tr.tasks.forEach(tk => ht += (Number(tk.moCost) || 0) + (Number(tk.matCost) || 0)));
         const ttc = ht * (1 + (Number(proj.client.tvaRate) || 10) / 100);
-
         const item = document.createElement('div');
         item.className = `p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 transition ${
           isCurrent ? 'border-amber-500 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60 hover:bg-white'
         }`;
-
         item.innerHTML = `
           <div class="space-y-0.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -1376,14 +1408,9 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
             </div>
             <div class="text-xs text-slate-600">${(proj.client.siteAddress || '').replace(/\n/g, ', ')} • <strong>${formatEuro(ttc)} TTC</strong></div>
           </div>
-
           <div class="flex items-center gap-1.5">
-            <button onclick="loadProjectFromDirectory('${proj.projectId}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              Charger ce dossier
-            </button>
-            <button onclick="duplicateProjectFromDirectory('${proj.projectId}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition" title="Dupliquer">
-              Dupliquer
-            </button>
+            <button onclick="loadProjectFromDirectory('${proj.projectId}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Charger ce dossier</button>
+            <button onclick="duplicateProjectFromDirectory('${proj.projectId}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Dupliquer</button>
           </div>
         `;
         container.appendChild(item);
@@ -1395,6 +1422,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       const found = projectsList.find(p => p.projectId === projectId);
       if (!found) return;
       currentProject = JSON.parse(JSON.stringify(found));
+      if (!currentProject.plans) currentProject.plans = {};
       if (!currentProject.plans.targetPartitions) {
         currentProject.plans.targetPartitions = createDefaultTargetPartitions();
       }
@@ -1410,7 +1438,7 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       clone.client.email = `copie.${clone.client.email}`;
       clone.client.name = `${clone.client.name} (Copie)`;
       projectsList.unshift(clone);
-      localStorage.setItem(STORAGE_KEY_V14, JSON.stringify(projectsList));
+      try { localStorage.setItem(STORAGE_KEY_V14, JSON.stringify(projectsList)); } catch (e) {}
       renderClientDirectory();
       showToast(`Dossier dupliqué sous ${clone.client.email}`, 'success');
     }
@@ -1420,49 +1448,20 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
     // =========================================================================
     let wallDragState = {
       selectedWallId: 'w_ch4_v',
-      mode: null, // 'move' | 'end1' | 'end2'
-      wallId: null,
-      startSvgX: 0,
-      startSvgY: 0,
-      origX1: 0,
-      origY1: 0,
-      origX2: 0,
-      origY2: 0
+      mode: null, wallId: null,
+      startSvgX: 0, startSvgY: 0,
+      origX1: 0, origY1: 0, origX2: 0, origY2: 0
     };
+    const PLAN_ENV = { ox: 35, oy: 26, pxW: 490, pxH: 330, cmW: 867, cmH: 1351 };
 
-    // Dimensions réelles de l'enveloppe : 867 cm × 1351 cm -> SVG viewBox 560 × 390
-    const PLAN_ENV = {
-      ox: 35,
-      oy: 26,
-      pxW: 490,
-      pxH: 330,
-      cmW: 867,
-      cmH: 1351
-    };
-
-    function cmToSvgX(cmX) {
-      return PLAN_ENV.ox + (cmX / PLAN_ENV.cmW) * PLAN_ENV.pxW;
-    }
-    function cmToSvgY(cmY) {
-      return PLAN_ENV.oy + (cmY / PLAN_ENV.cmH) * PLAN_ENV.pxH;
-    }
-    function svgToCmX(pxX) {
-      const raw = ((pxX - PLAN_ENV.ox) / PLAN_ENV.pxW) * PLAN_ENV.cmW;
-      return Math.max(0, Math.min(PLAN_ENV.cmW, Math.round(raw / 5) * 5));
-    }
-    function svgToCmY(pxY) {
-      const raw = ((pxY - PLAN_ENV.oy) / PLAN_ENV.pxH) * PLAN_ENV.cmH;
-      return Math.max(0, Math.min(PLAN_ENV.cmH, Math.round(raw / 5) * 5));
-    }
+    function cmToSvgX(cmX) { return PLAN_ENV.ox + (cmX / PLAN_ENV.cmW) * PLAN_ENV.pxW; }
+    function cmToSvgY(cmY) { return PLAN_ENV.oy + (cmY / PLAN_ENV.cmH) * PLAN_ENV.pxH; }
 
     function renderPlansArea() {
-      // 1. Plan Avant
       const beforeHtml = currentProject.plans.beforeCustomUrl
         ? `<img src="${currentProject.plans.beforeCustomUrl}" alt="Plan Avant" class="max-h-[385px] w-auto object-contain rounded" />`
         : getVectorPlanBeforeSvg();
       document.getElementById('plan-before-container').innerHTML = beforeHtml;
-
-      // 2. Plan Après Interactif
       renderInteractiveTargetPlan();
     }
 
@@ -1516,7 +1515,6 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       showToast('Cloison supprimée du Plan Cible', 'info');
     }
 
-    // Met à jour automatiquement les dimensions des pièces principales à partir des positions des cloisons
     function syncRoomsFromInteractiveWalls() {
       const walls = currentProject.plans.targetPartitions;
       const wCh4 = walls.find(w => w.id === 'w_ch4_v');
@@ -1524,22 +1522,17 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       const wSdb1 = walls.find(w => w.id === 'w_sdb1_v2');
       const wCh32 = walls.find(w => w.id === 'w_ch3_2');
       const wCh21 = walls.find(w => w.id === 'w_ch2_1');
-
       const ch4WidthCm = wCh4 ? Math.max(180, Math.min(450, wCh4.x1)) : 275;
       const cuisSalonWidthCm = 867 - ch4WidthCm;
-
       const rCh4 = currentProject.rooms.find(r => r.id === 'r_ch4');
       if (rCh4) rCh4.W = Number((ch4WidthCm / 100).toFixed(2));
-
       const rCuisSal = currentProject.rooms.find(r => r.id === 'r_cuis_sal');
       if (rCuisSal) rCuisSal.W = Number((cuisSalonWidthCm / 100).toFixed(2));
-
       if (wWc && wSdb1) {
         const wcW = Math.max(80, Math.abs(wWc.x1 - wSdb1.x1));
         const rWc = currentProject.rooms.find(r => r.id === 'r_wc');
         if (rWc) rWc.W = Number((wcW / 100).toFixed(2));
       }
-
       if (wCh32 && wCh21) {
         const rCh3 = currentProject.rooms.find(r => r.id === 'r_ch3');
         const rCh2 = currentProject.rooms.find(r => r.id === 'r_ch2');
@@ -1553,72 +1546,43 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
     function renderInteractiveTargetPlan() {
       const container = document.getElementById('plan-after-interactive-container');
       const walls = currentProject.plans.targetPartitions || [];
-
-      // Calcul dynamique des zones pièces selon les cloisons déplacées
       const wCh4 = walls.find(w => w.id === 'w_ch4_v');
       const ch4Cm = wCh4 ? wCh4.x1 : 275;
       const salonCm = 867 - ch4Cm;
       const ch4Area = ((ch4Cm / 100) * 6.52).toFixed(2);
       const salonArea = ((salonCm / 100) * 6.53).toFixed(2);
-
       const wCh32 = walls.find(w => w.id === 'w_ch3_2');
       const wCh21 = walls.find(w => w.id === 'w_ch2_1');
       const ch3Cm = wCh32 ? wCh32.x1 : 282;
       const ch2Cm = (wCh21 && wCh32) ? Math.max(150, wCh21.x1 - wCh32.x1) : 280;
       const ch1Cm = wCh21 ? Math.max(150, 867 - wCh21.x1) : 288;
-
       const xCh4Px = cmToSvgX(ch4Cm);
       const xCh32Px = cmToSvgX(ch3Cm);
       const xCh21Px = cmToSvgX(ch3Cm + ch2Cm);
 
       let wallsSvgMarkup = '';
       walls.forEach(w => {
-        const sx1 = cmToSvgX(w.x1);
-        const sy1 = cmToSvgY(w.y1);
-        const sx2 = cmToSvgX(w.x2);
-        const sy2 = cmToSvgY(w.y2);
+        const sx1 = cmToSvgX(w.x1), sy1 = cmToSvgY(w.y1), sx2 = cmToSvgX(w.x2), sy2 = cmToSvgY(w.y2);
         const isSel = w.id === wallDragState.selectedWallId;
         const lengthCm = Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1));
-        const mx = (sx1 + sx2) / 2;
-        const my = (sy1 + sy2) / 2;
-
+        const mx = (sx1 + sx2) / 2, my = (sy1 + sy2) / 2;
         const strokeColor = isSel ? '#d97706' : (w.isGlass ? '#0284c7' : '#065f46');
         const strokeWidth = isSel ? 6.5 : 4.5;
-
-        // Symbole ouverture porte si activé
-        let doorMarkup = '';
-        if (w.hasDoor) {
-          doorMarkup = `<circle cx="${mx}" cy="${my}" r="9" fill="#ffffff" stroke="${strokeColor}" stroke-width="1.8" stroke-dasharray="3,2"/>`;
-        }
-
-        // Poignées de redimensionnement si sélectionnée
-        let handlesMarkup = '';
-        if (isSel) {
-          handlesMarkup = `
-            <circle cx="${sx1}" cy="${sy1}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="cursor-pointer"
-              onmousedown="startWallDrag(event, '${w.id}', 'end1')" />
-            <circle cx="${sx2}" cy="${sy2}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="cursor-pointer"
-              onmousedown="startWallDrag(event, '${w.id}', 'end2')" />
-          `;
-        }
-
+        let doorMarkup = w.hasDoor ? `<circle cx="${mx}" cy="${my}" r="9" fill="#ffffff" stroke="${strokeColor}" stroke-width="1.8" stroke-dasharray="3,2"/>` : '';
+        let handlesMarkup = isSel ? `
+          <circle cx="${sx1}" cy="${sy1}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="cursor-pointer" onmousedown="startWallDrag(event, '${w.id}', 'end1')" />
+          <circle cx="${sx2}" cy="${sy2}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="cursor-pointer" onmousedown="startWallDrag(event, '${w.id}', 'end2')" />` : '';
         wallsSvgMarkup += `
           <g>
-            <!-- Zone invisible large pour attraper facilement la cloison à la souris -->
-            <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="transparent" stroke-width="18" class="cursor-move"
-              onmousedown="startWallDrag(event, '${w.id}', 'move')" />
-            <!-- Trait visible de la cloison -->
+            <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="transparent" stroke-width="18" class="cursor-move" onmousedown="startWallDrag(event, '${w.id}', 'move')" />
             <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" class="pointer-events-none" />
             ${doorMarkup}
-            <!-- Cote dynamique en cm -->
             <rect x="${mx - 22}" y="${my - 9}" width="44" height="14" rx="3" fill="${isSel ? '#fef3c7' : '#ffffff'}" stroke="${strokeColor}" stroke-width="0.9" class="pointer-events-none" />
             <text x="${mx}" y="${my + 1}" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#0f172a" class="pointer-events-none">${lengthCm} cm</text>
             ${handlesMarkup}
-          </g>
-        `;
+          </g>`;
       });
 
-      // Mise à jour de l'inspecteur en haut
       const selW = walls.find(w => w.id === wallDragState.selectedWallId);
       if (selW) {
         const len = Math.round(Math.hypot(selW.x2 - selW.x1, selW.y2 - selW.y1));
@@ -1631,83 +1595,49 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
 
       container.innerHTML = `
         <svg id="interactive-target-svg" viewBox="0 0 560 390" class="w-full h-auto max-h-[385px] border border-emerald-400 rounded-lg bg-white">
-          <defs>
-            <pattern id="gridAfter" width="16" height="16" patternUnits="userSpaceOnUse">
-              <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#ecfdf5" stroke-width="1"/>
-            </pattern>
-          </defs>
+          <defs><pattern id="gridAfter" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M 16 0 L 0 0 0 16" fill="none" stroke="#ecfdf5" stroke-width="1"/></pattern></defs>
           <rect width="560" height="390" fill="url(#gridAfter)"/>
-
-          <!-- Fonds colorés dynamiques des pièces -->
           <rect x="35" y="26" width="${Math.max(40, xCh4Px - 35)}" height="160" fill="#fefce8" />
           <text x="${(35 + xCh4Px) / 2}" y="100" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">Chambre 4</text>
           <text x="${(35 + xCh4Px) / 2}" y="115" font-size="9.5" text-anchor="middle" fill="#475569">${ch4Area} m² (${ch4Cm} cm)</text>
-
           <rect x="${xCh4Px}" y="26" width="${Math.max(60, 525 - xCh4Px)}" height="160" fill="#ecfdf5" />
           <text x="${(xCh4Px + 525) / 2}" y="96" font-size="12" font-weight="bold" text-anchor="middle" fill="#065f46">CUISINE / SALON OUVERT</text>
           <text x="${(xCh4Px + 525) / 2}" y="112" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#047857">${salonArea} m² (${salonCm} cm)</text>
-
-          <!-- Zone centrale Sdb 2, Sdb 1, WC Créé -->
           <rect x="35" y="186" width="102" height="64" fill="#e0f2fe" />
           <text x="86" y="216" font-size="10" font-weight="bold" text-anchor="middle">Sdb 2 (4,33 m²)</text>
-
           <rect x="191" y="186" width="110" height="50" fill="#e0f2fe" />
           <text x="246" y="212" font-size="10" font-weight="bold" text-anchor="middle">Sdb 1 (3,69 m²)</text>
-
           <rect x="301" y="186" width="60" height="50" fill="#fef3c7" />
           <text x="331" y="209" font-size="9" font-weight="bold" text-anchor="middle" fill="#92400e">WC Créé</text>
           <text x="331" y="220" font-size="8" text-anchor="middle" fill="#b45309">130×100</text>
-
-          <!-- Chambres du bas dynamiques -->
           <rect x="35" y="250" width="${Math.max(40, xCh32Px - 35)}" height="106" fill="#fefce8" />
           <text x="${(35 + xCh32Px) / 2}" y="300" font-size="10.5" font-weight="bold" text-anchor="middle">Chambre 3</text>
           <text x="${(35 + xCh32Px) / 2}" y="314" font-size="9.5" text-anchor="middle">${((ch3Cm / 100) * 4.53).toFixed(2)} m² (${ch3Cm}cm)</text>
-
           <rect x="${xCh32Px}" y="250" width="${Math.max(40, xCh21Px - xCh32Px)}" height="106" fill="#fefce8" />
           <text x="${(xCh32Px + xCh21Px) / 2}" y="300" font-size="10.5" font-weight="bold" text-anchor="middle">Chambre 2</text>
           <text x="${(xCh32Px + xCh21Px) / 2}" y="314" font-size="9.5" text-anchor="middle">${((ch2Cm / 100) * 4.53).toFixed(2)} m² (${ch2Cm}cm)</text>
-
           <rect x="${xCh21Px}" y="250" width="${Math.max(40, 525 - xCh21Px)}" height="106" fill="#fefce8" />
           <text x="${(xCh21Px + 525) / 2}" y="300" font-size="10.5" font-weight="bold" text-anchor="middle">Chambre 1</text>
           <text x="${(xCh21Px + 525) / 2}" y="314" font-size="9.5" text-anchor="middle">${((ch1Cm / 100) * 4.53).toFixed(2)} m² (${ch1Cm}cm)</text>
-
-          <!-- Enveloppe porteuse extérieure -->
           <rect x="35" y="26" width="490" height="330" fill="none" stroke="#065f46" stroke-width="4.5" class="pointer-events-none"/>
-
-          <!-- Cloisons intérieures interactives -->
           ${wallsSvgMarkup}
-
           <text x="280" y="376" font-size="11" font-weight="bold" text-anchor="middle" fill="#065f46">PLAN CIBLE INTERACTIF — Glissez les cloisons à la souris (pas de 5 cm)</text>
-        </svg>
-      `;
+        </svg>`;
     }
 
     function clientToSvgCoords(clientX, clientY) {
       const svg = document.getElementById('interactive-target-svg');
       if (!svg) return { x: 0, y: 0 };
       const rect = svg.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * 560;
-      const y = ((clientY - rect.top) / rect.height) * 390;
-      return { x, y };
+      return { x: ((clientX - rect.left) / rect.width) * 560, y: ((clientY - rect.top) / rect.height) * 390 };
     }
 
     function startWallDrag(evt, wallId, mode) {
-      evt.stopPropagation();
-      evt.preventDefault();
+      evt.stopPropagation(); evt.preventDefault();
       const w = currentProject.plans.targetPartitions.find(item => item.id === wallId);
       if (!w) return;
       const pt = clientToSvgCoords(evt.clientX, evt.clientY);
-      wallDragState = {
-        selectedWallId: wallId,
-        mode,
-        wallId,
-        startSvgX: pt.x,
-        startSvgY: pt.y,
-        origX1: w.x1,
-        origY1: w.y1,
-        origX2: w.x2,
-        origY2: w.y2
-      };
+      wallDragState = { selectedWallId: wallId, mode, wallId, startSvgX: pt.x, startSvgY: pt.y, origX1: w.x1, origY1: w.y1, origX2: w.x2, origY2: w.y2 };
       renderInteractiveTargetPlan();
     }
 
@@ -1718,14 +1648,12 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       const pt = clientToSvgCoords(evt.clientX, evt.clientY);
       const dxCm = Math.round(((pt.x - wallDragState.startSvgX) / PLAN_ENV.pxW) * PLAN_ENV.cmW / 5) * 5;
       const dyCm = Math.round(((pt.y - wallDragState.startSvgY) / PLAN_ENV.pxH) * PLAN_ENV.cmH / 5) * 5;
-
       if (wallDragState.mode === 'move') {
         const lenX = wallDragState.origX2 - wallDragState.origX1;
         const lenY = wallDragState.origY2 - wallDragState.origY1;
         let nx1 = Math.max(0, Math.min(PLAN_ENV.cmW - Math.max(0, lenX), wallDragState.origX1 + dxCm));
         let ny1 = Math.max(0, Math.min(PLAN_ENV.cmH - Math.max(0, lenY), wallDragState.origY1 + dyCm));
-        w.x1 = nx1;
-        w.y1 = ny1;
+        w.x1 = nx1; w.y1 = ny1;
         w.x2 = Math.max(0, Math.min(PLAN_ENV.cmW, nx1 + lenX));
         w.y2 = Math.max(0, Math.min(PLAN_ENV.cmH, ny1 + lenY));
       } else if (wallDragState.mode === 'end1') {
@@ -1735,17 +1663,13 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
         w.x2 = Math.max(0, Math.min(PLAN_ENV.cmW, wallDragState.origX2 + dxCm));
         w.y2 = Math.max(0, Math.min(PLAN_ENV.cmH, wallDragState.origY2 + dyCm));
       }
-
       syncRoomsFromInteractiveWalls();
       renderInteractiveTargetPlan();
       renderRoomsCards();
     });
 
     window.addEventListener('mouseup', () => {
-      if (wallDragState.mode) {
-        wallDragState.mode = null;
-        wallDragState.wallId = null;
-      }
+      if (wallDragState.mode) { wallDragState.mode = null; wallDragState.wallId = null; }
     });
 
     function renderRoomsCards() {
@@ -1759,21 +1683,11 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
               <span class="font-extrabold text-amber-700 whitespace-nowrap">${area} m²</span>
             </div>
             <div class="grid grid-cols-3 gap-1 text-[10px]">
-              <label class="bg-white border border-slate-200 rounded px-1.5 py-0.5 flex items-center justify-between">
-                <span class="text-slate-400">L</span>
-                <input type="number" step="0.05" value="${r.L}" oninput="updateRoomSpec(${idx}, 'L', this.value)" class="w-10 text-right font-bold focus:outline-none" />
-              </label>
-              <label class="bg-white border border-slate-200 rounded px-1.5 py-0.5 flex items-center justify-between">
-                <span class="text-slate-400">l</span>
-                <input type="number" step="0.05" value="${r.W}" oninput="updateRoomSpec(${idx}, 'W', this.value)" class="w-10 text-right font-bold focus:outline-none" />
-              </label>
-              <label class="bg-white border border-slate-200 rounded px-1.5 py-0.5 flex items-center justify-between">
-                <span class="text-slate-400">H</span>
-                <input type="number" step="0.05" value="${r.H}" oninput="updateRoomSpec(${idx}, 'H', this.value)" class="w-10 text-right font-bold focus:outline-none" />
-              </label>
+              <label class="bg-white border border-slate-200 rounded px-1.5 py-0.5 flex items-center justify-between"><span class="text-slate-400">L</span><input type="number" step="0.05" value="${r.L}" oninput="updateRoomSpec(${idx}, 'L', this.value)" class="w-10 text-right font-bold focus:outline-none" /></label>
+              <label class="bg-white border border-slate-200 rounded px-1.5 py-0.5 flex items-center justify-between"><span class="text-slate-400">l</span><input type="number" step="0.05" value="${r.W}" oninput="updateRoomSpec(${idx}, 'W', this.value)" class="w-10 text-right font-bold focus:outline-none" /></label>
+              <label class="bg-white border border-slate-200 rounded px-1.5 py-0.5 flex items-center justify-between"><span class="text-slate-400">H</span><input type="number" step="0.05" value="${r.H}" oninput="updateRoomSpec(${idx}, 'H', this.value)" class="w-10 text-right font-bold focus:outline-none" /></label>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -1785,134 +1699,78 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
 
     function addRoomToProject() {
       const n = currentProject.rooms.length + 1;
-      currentProject.rooms.push({
-        id: 'r_' + Date.now(),
-        name: `Pièce ${n}`,
-        kind: 'bedroom',
-        L: 3.50,
-        W: 3.00,
-        H: 2.50
-      });
+      currentProject.rooms.push({ id: 'r_' + Date.now(), name: `Pièce ${n}`, kind: 'bedroom', L: 3.50, W: 3.00, H: 2.50 });
       renderRoomsCards();
       showToast('Pièce ajoutée au référentiel', 'success');
     }
 
-    // Descriptif hiérarchique Corps d'état -> Pièce par pièce -> Tâches
     function renderTradesHierarchy() {
       const container = document.getElementById('trades-hierarchy-container');
       container.innerHTML = '';
-
       const roomOptionsList = [
         'Ensemble appartement', 'Parties communes', 'Cuisine', 'Cuisine / Salon ouvert',
         '2x Salles de bain', 'Salles de bain 1 & 2', 'Salle de bain 1 (Douche italienne)',
         'Salle de bain 2', 'Toilette', 'Séjour', 'Chambres 1, 2 & 3', 'Chambre 4 / Chambres',
         'Entrée & Couloir', 'Fournitures Lot'
       ];
-
       currentProject.trades.forEach((trade, tIdx) => {
         let lotHours = 0, lotMo = 0, lotMat = 0;
-        trade.tasks.forEach(tk => {
-          lotHours += Number(tk.hours) || 0;
-          lotMo += Number(tk.moCost) || 0;
-          lotMat += Number(tk.matCost) || 0;
-        });
-
+        trade.tasks.forEach(tk => { lotHours += Number(tk.hours) || 0; lotMo += Number(tk.moCost) || 0; lotMat += Number(tk.matCost) || 0; });
         const card = document.createElement('div');
         card.className = 'border border-slate-300 rounded-2xl overflow-hidden bg-slate-50/70';
-
         const rowsHtml = trade.tasks.map((tk, kIdx) => {
           const lineHt = (Number(tk.moCost) || 0) + (Number(tk.matCost) || 0);
           const isMat = Boolean(tk.isMaterial);
-
           return `
             <div class="${isMat ? 'bg-amber-50/80 border-amber-200' : 'bg-white border-slate-200'} p-3 rounded-xl border grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-start">
               <div class="xl:col-span-2">
                 <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-0.5">Pièce / Zone</label>
-                <input type="text" list="rooms-datalist" value="${tk.roomName.replace(/"/g, '&quot;')}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'roomName', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input type="text" list="rooms-datalist" value="${tk.roomName.replace(/"/g, '&quot;')}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'roomName', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800" />
               </div>
-
               <div class="xl:col-span-5">
                 <label class="block text-[9.5px] font-bold uppercase text-slate-400 mb-0.5">Description détaillée des travaux / matériel</label>
-                <textarea rows="2" oninput="updateTaskField(${tIdx}, ${kIdx}, 'desc', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 leading-snug focus:outline-none focus:ring-2 focus:ring-amber-500">${tk.desc}</textarea>
+                <textarea rows="2" oninput="updateTaskField(${tIdx}, ${kIdx}, 'desc', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 leading-snug">${tk.desc}</textarea>
               </div>
-
               <div class="xl:col-span-4 grid grid-cols-5 gap-1.5">
-                <div>
-                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Qté</label>
-                  <input type="number" step="0.5" min="0" value="${tk.qty}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'qty', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-right" />
-                </div>
-                <div>
-                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Unité</label>
-                  <input type="text" value="${tk.unit}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'unit', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-semibold text-center" />
-                </div>
-                <div>
-                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Temps (h)</label>
-                  <input type="number" step="0.5" min="0" value="${tk.hours}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'hours', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-right" />
-                </div>
-                <div>
-                  <label class="block text-[9px] font-bold uppercase text-sky-700 mb-0.5">M.O. €</label>
-                  <input type="number" step="10" min="0" value="${tk.moCost}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'moCost', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-sky-800 text-right" />
-                </div>
-                <div>
-                  <label class="block text-[9px] font-bold uppercase text-amber-700 mb-0.5">Mat. €</label>
-                  <input type="number" step="10" min="0" value="${tk.matCost}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'matCost', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-amber-800 text-right" />
-                </div>
+                <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Qté</label><input type="number" step="0.5" min="0" value="${tk.qty}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'qty', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-right" /></div>
+                <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Unité</label><input type="text" value="${tk.unit}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'unit', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-semibold text-center" /></div>
+                <div><label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Temps (h)</label><input type="number" step="0.5" min="0" value="${tk.hours}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'hours', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-right" /></div>
+                <div><label class="block text-[9px] font-bold uppercase text-sky-700 mb-0.5">M.O. €</label><input type="number" step="10" min="0" value="${tk.moCost}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'moCost', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-sky-800 text-right" /></div>
+                <div><label class="block text-[9px] font-bold uppercase text-amber-700 mb-0.5">Mat. €</label><input type="number" step="10" min="0" value="${tk.matCost}" oninput="updateTaskField(${tIdx}, ${kIdx}, 'matCost', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-bold text-amber-800 text-right" /></div>
               </div>
-
               <div class="xl:col-span-1 flex xl:flex-col items-center xl:items-end justify-between gap-1 pt-1 xl:pt-4">
                 <span class="text-xs font-extrabold text-slate-900 whitespace-nowrap">${formatEuro(lineHt)}</span>
-                <button onclick="removeTaskFromTrade(${tIdx}, ${kIdx})" class="p-1 text-slate-400 hover:text-rose-600 rounded transition" title="Supprimer cette ligne">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
+                <button onclick="removeTaskFromTrade(${tIdx}, ${kIdx})" class="p-1 text-slate-400 hover:text-rose-600 rounded transition" title="Supprimer cette ligne">✕</button>
               </div>
-            </div>
-          `;
+            </div>`;
         }).join('');
-
         card.innerHTML = `
           <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 flex-1 min-w-[240px]">
               <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-xs font-extrabold">Lot ${trade.lotNumber}</span>
-              <input type="text" value="${trade.name.replace(/"/g, '&quot;')}" oninput="updateTradeTitle(${tIdx}, this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1 text-xs sm:text-sm font-bold text-white w-full max-w-lg focus:outline-none focus:ring-1 focus:ring-amber-400" />
+              <input type="text" value="${trade.name.replace(/"/g, '&quot;')}" oninput="updateTradeTitle(${tIdx}, this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1 text-xs sm:text-sm font-bold text-white w-full max-w-lg" />
             </div>
-
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 font-semibold">${lotHours} h</span>
               <span class="bg-amber-600/20 border border-amber-500/40 px-2.5 py-1 rounded-lg text-amber-300 font-extrabold">Total Lot HT : ${formatEuro(lotMo + lotMat)}</span>
-              <button onclick="removeTradeLot(${tIdx})" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition" title="Supprimer ce corps d'état">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
+              <button onclick="removeTradeLot(${tIdx})" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition" title="Supprimer ce corps d'état">✕</button>
             </div>
           </div>
-
           <div class="p-3.5 space-y-2.5">
             ${rowsHtml}
             <div class="flex flex-wrap gap-2 pt-1">
-              <button onclick="addTaskToTrade(${tIdx}, false)" class="px-3 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-sky-500 bg-white hover:bg-sky-50 text-sky-700 text-xs font-bold transition">
-                + Ajouter une pièce / tâche
-              </button>
-              <button onclick="addTaskToTrade(${tIdx}, true)" class="px-3 py-1.5 rounded-lg border border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/50 hover:bg-amber-50 text-amber-800 text-xs font-bold transition">
-                + Ajouter une ligne Matériel / Fournitures
-              </button>
+              <button onclick="addTaskToTrade(${tIdx}, false)" class="px-3 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-sky-500 bg-white text-sky-700 text-xs font-bold">+ Ajouter une pièce / tâche</button>
+              <button onclick="addTaskToTrade(${tIdx}, true)" class="px-3 py-1.5 rounded-lg border border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/50 text-amber-800 text-xs font-bold">+ Ajouter une ligne Matériel / Fournitures</button>
             </div>
-          </div>
-        `;
+          </div>`;
         container.appendChild(card);
       });
-
       let dl = document.getElementById('rooms-datalist');
-      if (!dl) {
-        dl = document.createElement('datalist');
-        dl.id = 'rooms-datalist';
-        document.body.appendChild(dl);
-      }
+      if (!dl) { dl = document.createElement('datalist'); dl.id = 'rooms-datalist'; document.body.appendChild(dl); }
       dl.innerHTML = roomOptionsList.map(r => `<option value="${r}">`).join('');
     }
 
-    function updateTradeTitle(tIdx, val) {
-      currentProject.trades[tIdx].name = val;
-    }
-
+    function updateTradeTitle(tIdx, val) { currentProject.trades[tIdx].name = val; }
     function updateTaskField(tIdx, kIdx, field, val) {
       if (['qty', 'hours', 'moCost', 'matCost'].includes(field)) {
         currentProject.trades[tIdx].tasks[kIdx][field] = parseFloat(val) || 0;
@@ -1922,69 +1780,44 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       }
       updateHeaderAndBanner();
     }
-
     function addTradeLot() {
       const nextNum = currentProject.trades.length + 1;
       currentProject.trades.push({
-        id: 'lot_' + Date.now(),
-        lotNumber: nextNum,
-        name: 'NOUVEAU CORPS D’ÉTAT',
+        id: 'lot_' + Date.now(), lotNumber: nextNum, name: 'NOUVEAU CORPS D’ÉTAT',
         tasks: [
           { id: 'tk_' + Date.now(), roomName: 'Cuisine / Salon ouvert', desc: 'Descriptif technique des travaux à réaliser', qty: 1, unit: 'ens', hours: 6, moCost: 360, matCost: 0, isMaterial: false },
           { id: 'tkm_' + Date.now(), roomName: `Fournitures Lot ${nextNum}`, desc: 'Matériel et fournitures associées', qty: 1, unit: 'fft', hours: 0, moCost: 0, matCost: 220, isMaterial: true }
         ]
       });
-      renderTradesHierarchy();
-      updateHeaderAndBanner();
-      showToast(`Lot ${nextNum} ajouté`, 'success');
+      renderTradesHierarchy(); updateHeaderAndBanner(); showToast(`Lot ${nextNum} ajouté`, 'success');
     }
-
     function removeTradeLot(tIdx) {
-      if (currentProject.trades.length <= 1) {
-        showToast('Conservez au moins un corps d’état', 'warning');
-        return;
-      }
+      if (currentProject.trades.length <= 1) { showToast('Conservez au moins un corps d’état', 'warning'); return; }
       currentProject.trades.splice(tIdx, 1);
       currentProject.trades.forEach((tr, i) => tr.lotNumber = i + 1);
-      renderTradesHierarchy();
-      updateHeaderAndBanner();
+      renderTradesHierarchy(); updateHeaderAndBanner();
     }
-
     function addTaskToTrade(tIdx, isMat) {
       currentProject.trades[tIdx].tasks.push({
         id: 'tk_' + Date.now(),
         roomName: isMat ? `Fournitures Lot ${currentProject.trades[tIdx].lotNumber}` : 'Salle de bain 1 (Douche italienne)',
         desc: isMat ? 'Matériel : fournitures et consommables' : 'Nouvelle prestation détaillée par pièce',
-        qty: 1,
-        unit: isMat ? 'fft' : 'ens',
-        hours: isMat ? 0 : 4,
-        moCost: isMat ? 0 : 240,
-        matCost: isMat ? 180 : 0,
-        isMaterial: isMat
+        qty: 1, unit: isMat ? 'fft' : 'ens', hours: isMat ? 0 : 4, moCost: isMat ? 0 : 240, matCost: isMat ? 180 : 0, isMaterial: isMat
       });
-      renderTradesHierarchy();
-      updateHeaderAndBanner();
+      renderTradesHierarchy(); updateHeaderAndBanner();
     }
-
     function removeTaskFromTrade(tIdx, kIdx) {
-      if (currentProject.trades[tIdx].tasks.length <= 1) {
-        showToast('Conservez au moins une ligne par lot', 'warning');
-        return;
-      }
+      if (currentProject.trades[tIdx].tasks.length <= 1) { showToast('Conservez au moins une ligne par lot', 'warning'); return; }
       currentProject.trades[tIdx].tasks.splice(kIdx, 1);
-      renderTradesHierarchy();
-      updateHeaderAndBanner();
+      renderTradesHierarchy(); updateHeaderAndBanner();
     }
 
-    // Galerie des choix finaux du client
     function renderClientChoices() {
       const grid = document.getElementById('client-choices-grid');
       grid.innerHTML = '';
-
       currentProject.clientChoices.forEach((item, idx) => {
         const card = document.createElement('div');
         card.className = 'border border-slate-200 rounded-2xl overflow-hidden bg-slate-50 flex flex-col justify-between';
-
         const imgBox = item.imageUrl
           ? `<div class="relative h-48 bg-slate-200">
                <img src="${item.imageUrl}" alt="${item.title}" class="w-full h-full object-cover" />
@@ -1997,77 +1830,48 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
                <span class="text-xs font-bold text-slate-600">+ Importer photo choix client</span>
                <input type="file" accept="image/*" class="hidden" onchange="uploadChoicePhoto(event, ${idx})" />
              </label>`;
-
         card.innerHTML = `
           <div>
             ${imgBox}
             <div class="p-3.5 space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2">
                 <input type="text" value="${item.roomName.replace(/"/g, '&quot;')}" oninput="updateChoiceField(${idx}, 'roomName', this.value)" class="font-extrabold text-emerald-800 bg-emerald-100/70 rounded-lg px-2 py-1 w-full" />
-                <button onclick="removeClientChoice(${idx})" class="text-slate-400 hover:text-rose-600 p-1" title="Supprimer">✕</button>
+                <button onclick="removeClientChoice(${idx})" class="text-slate-400 hover:text-rose-600 p-1">✕</button>
               </div>
               <input type="text" value="${item.title.replace(/"/g, '&quot;')}" oninput="updateChoiceField(${idx}, 'title', this.value)" class="w-full font-bold text-slate-900 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5" />
               <textarea rows="2" oninput="updateChoiceField(${idx}, 'notes', this.value)" class="w-full text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">${item.notes}</textarea>
             </div>
-          </div>
-        `;
+          </div>`;
         grid.appendChild(card);
       });
     }
-
     function uploadChoicePhoto(e, idx) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        currentProject.clientChoices[idx].imageUrl = ev.target.result;
-        renderClientChoices();
-        showToast('Photo de choix client mise à jour', 'success');
-      };
+      reader.onload = ev => { currentProject.clientChoices[idx].imageUrl = ev.target.result; renderClientChoices(); showToast('Photo de choix client mise à jour', 'success'); };
       reader.readAsDataURL(file);
     }
-
-    function updateChoiceField(idx, field, val) {
-      currentProject.clientChoices[idx][field] = val;
-    }
-
+    function updateChoiceField(idx, field, val) { currentProject.clientChoices[idx][field] = val; }
     function addClientChoiceCard() {
-      currentProject.clientChoices.push({
-        id: 'ch_' + Date.now(),
-        roomName: 'Nouvelle pièce',
-        linkedLot: 'Lot Finitions',
-        title: 'Référence matériau / équipement validé',
-        notes: 'Précisez la référence fournisseur, teinte et dimensions.',
-        imageUrl: null
-      });
+      currentProject.clientChoices.push({ id: 'ch_' + Date.now(), roomName: 'Nouvelle pièce', linkedLot: 'Lot Finitions', title: 'Référence matériau / équipement validé', notes: 'Précisez la référence fournisseur, teinte et dimensions.', imageUrl: null });
       renderClientChoices();
     }
-
-    function removeClientChoice(idx) {
-      currentProject.clientChoices.splice(idx, 1);
-      renderClientChoices();
-    }
+    function removeClientChoice(idx) { currentProject.clientChoices.splice(idx, 1); renderClientChoices(); }
 
     // =========================================================================
     // 8. PARTIE 3 : PRÉSENTATION DU DEVIS & SAUVEGARDE DIRECTE EN PDF
     // =========================================================================
     function setDevisDisplayMode(mode) {
       devisDisplayMode = mode;
-      document.querySelectorAll('.devis-mode-btn').forEach(b => {
-        b.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
-        b.classList.add('text-slate-600');
-      });
+      document.querySelectorAll('.devis-mode-btn').forEach(b => { b.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold'); b.classList.add('text-slate-600'); });
       const btn = document.getElementById(`devis-mode-${mode}`);
-      btn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
-      btn.classList.remove('text-slate-600');
+      btn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold'); btn.classList.remove('text-slate-600');
       renderDevisPreview();
     }
 
     function renderDevisPreview() {
-      const c = currentProject.company;
-      const cl = currentProject.client;
-      const totals = computeGlobalTotals();
-
+      const c = currentProject.company, cl = currentProject.client, totals = computeGlobalTotals();
       document.getElementById('devis-comp-name').textContent = c.name;
       document.getElementById('devis-comp-address').textContent = c.address;
       document.getElementById('devis-comp-phones').textContent = `${c.phone1} • ${c.phone2}`;
@@ -2075,425 +1879,183 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
       document.getElementById('devis-doc-number').textContent = cl.devisNumber;
       document.getElementById('devis-city-date').textContent = cl.cityDate;
       document.getElementById('devis-client-email-ref').textContent = cl.email;
-
       const logoImg = document.getElementById('devis-logo-img');
-      if (c.logoUrl) {
-        logoImg.src = c.logoUrl;
-        logoImg.classList.remove('hidden');
-      } else {
-        logoImg.classList.add('hidden');
-      }
-
+      if (c.logoUrl) { logoImg.src = c.logoUrl; logoImg.classList.remove('hidden'); } else { logoImg.classList.add('hidden'); }
       document.getElementById('devis-box-client-name').textContent = cl.name;
       document.getElementById('devis-box-site-addr').textContent = cl.siteAddress;
       document.getElementById('devis-box-client-contact').textContent = `${cl.email}${cl.phone ? ' • ' + cl.phone : ''}`;
-
       document.getElementById('devis-box-billing-name').textContent = cl.name;
-      document.getElementById('devis-box-billing-addr').textContent = cl.billingAddress && cl.billingAddress.trim()
-        ? cl.billingAddress
-        : cl.siteAddress;
-
+      document.getElementById('devis-box-billing-addr').textContent = cl.billingAddress && cl.billingAddress.trim() ? cl.billingAddress : cl.siteAddress;
       document.getElementById('devis-work-object').textContent = cl.projectTitle;
       document.getElementById('devis-duration-badge').textContent = `Durée prévisionnelle : ${totals.totalHours} h (${(totals.totalHours / 8).toFixed(1)} j)`;
-
       const thDet = document.getElementById('th-detailed-cols');
-      if (devisDisplayMode === 'detailed') thDet.classList.remove('hidden');
-      else thDet.classList.add('hidden');
-
+      if (devisDisplayMode === 'detailed') thDet.classList.remove('hidden'); else thDet.classList.add('hidden');
       const tbody = document.getElementById('devis-body-rows');
       tbody.innerHTML = '';
-
       currentProject.trades.forEach(trade => {
-        let subHt = 0;
-        trade.tasks.forEach(tk => {
-          subHt += (Number(tk.moCost) || 0) + (Number(tk.matCost) || 0);
-        });
-
+        let subHt = 0; trade.tasks.forEach(tk => { subHt += (Number(tk.moCost) || 0) + (Number(tk.matCost) || 0); });
         const lotHeader = document.createElement('tr');
         lotHeader.className = 'bg-slate-200/90 font-extrabold text-slate-900';
-        lotHeader.innerHTML = `
-          <td class="py-2 px-3 border border-slate-400 text-center">${trade.lotNumber}</td>
-          <td colspan="${devisDisplayMode === 'detailed' ? 3 : 2}" class="py-2 px-3 border border-slate-400 uppercase tracking-wide text-xs sm:text-sm">${trade.name}</td>
-          <td class="py-2 px-3 border border-slate-400 text-right text-slate-900">T ${formatEuro(subHt)}</td>
-        `;
+        lotHeader.innerHTML = `<td class="py-2 px-3 border border-slate-400 text-center">${trade.lotNumber}</td><td colspan="${devisDisplayMode === 'detailed' ? 3 : 2}" class="py-2 px-3 border border-slate-400 uppercase tracking-wide text-xs sm:text-sm">${trade.name}</td><td class="py-2 px-3 border border-slate-400 text-right text-slate-900">T ${formatEuro(subHt)}</td>`;
         tbody.appendChild(lotHeader);
-
         trade.tasks.forEach(tk => {
           const lineHt = (Number(tk.moCost) || 0) + (Number(tk.matCost) || 0);
           const row = document.createElement('tr');
           row.className = tk.isMaterial ? 'bg-amber-50/50 italic' : 'bg-white';
-
-          const detCell = devisDisplayMode === 'detailed'
-            ? `<td class="py-2 px-2.5 border border-slate-300 text-right text-[11px] text-slate-600">
-                 ${tk.hours}h • MO: ${formatEuro(tk.moCost)}<br/>Mat: ${formatEuro(tk.matCost)}
-               </td>`
-            : '';
-
-          row.innerHTML = `
-            <td class="py-2 px-3 border border-slate-300 text-center text-slate-400 text-xs">—</td>
-            <td class="py-2 px-3 border border-slate-300">
-              <span class="font-bold text-slate-900">${tk.roomName} : </span>
-              <span class="text-slate-800">${tk.desc}</span>
-            </td>
-            <td class="py-2 px-2.5 border border-slate-300 text-center text-xs font-semibold text-slate-700">${tk.qty} ${tk.unit}</td>
-            ${detCell}
-            <td class="py-2 px-3 border border-slate-300 text-right font-semibold text-slate-900">${formatEuro(lineHt)}</td>
-          `;
+          const detCell = devisDisplayMode === 'detailed' ? `<td class="py-2 px-2.5 border border-slate-300 text-right text-[11px] text-slate-600">${tk.hours}h • MO: ${formatEuro(tk.moCost)}<br/>Mat: ${formatEuro(tk.matCost)}</td>` : '';
+          row.innerHTML = `<td class="py-2 px-3 border border-slate-300 text-center text-slate-400 text-xs">—</td><td class="py-2 px-3 border border-slate-300"><span class="font-bold text-slate-900">${tk.roomName} : </span><span class="text-slate-800">${tk.desc}</span></td><td class="py-2 px-2.5 border border-slate-300 text-center text-xs font-semibold text-slate-700">${tk.qty} ${tk.unit}</td>${detCell}<td class="py-2 px-3 border border-slate-300 text-right font-semibold text-slate-900">${formatEuro(lineHt)}</td>`;
           tbody.appendChild(row);
         });
       });
-
       document.getElementById('devis-legal-insurance').textContent = c.insurance;
       document.getElementById('devis-payment-terms').textContent = c.conditions;
       document.getElementById('devis-reserve-clause').textContent = c.reserveClause;
       document.getElementById('devis-legal-footer').textContent = `Capital ${c.capital} • n° Siren ${c.siren} • n° Siret ${c.siret} • n° TVA ${c.tvaNum}`;
-
       document.getElementById('devis-tva-rate-cell').textContent = totals.tvaRate.toFixed(2).replace('.', ',');
       document.getElementById('devis-tva-base-cell').textContent = formatEuro(totals.totalHt);
       document.getElementById('devis-tva-val-cell').textContent = formatEuro(totals.tvaVal);
-
       document.getElementById('devis-sum-ht').textContent = formatEuro(totals.totalHt);
       document.getElementById('devis-sum-tva-pct').textContent = totals.tvaRate;
       document.getElementById('devis-sum-tva').textContent = formatEuro(totals.tvaVal);
       document.getElementById('devis-sum-ttc').textContent = formatEuro(totals.totalTtc);
-
       const deposit = Number(cl.deposit) > 0 ? Number(cl.deposit) : totals.totalTtc * 0.30;
       document.getElementById('devis-sum-deposit').textContent = formatEuro(deposit);
       document.getElementById('devis-sum-net').textContent = formatEuro(totals.totalTtc);
     }
 
-    // Export direct du Devis en fichier PDF téléchargeable (via html2pdf.js)
     function exportDevisToPDF() {
       renderDevisPreview();
       const element = document.getElementById('print-devis-area');
       const btn = document.getElementById('btn-save-pdf');
       const lbl = document.getElementById('lbl-save-pdf');
-
       const safeDevisNum = (currentProject.client.devisNumber || '29-1226').replace(/[^a-zA-Z0-9_-]/g, '-');
       const safeClient = (currentProject.client.name || 'Client').replace(/[^a-zA-Z0-9_-]/g, '_');
       const filename = `Devis_${safeDevisNum}_${safeClient}.pdf`;
-
-      if (typeof html2pdf === 'undefined') {
-        showToast('Ouverture de la boîte de dialogue PDF...', 'info');
-        window.print();
-        return;
-      }
-
-      btn.disabled = true;
-      lbl.textContent = 'Génération PDF...';
-      element.classList.add('pdf-export-mode');
-
-      const opt = {
-        margin: [8, 8, 8, 8],
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
+      if (typeof html2pdf === 'undefined') { window.print(); return; }
+      btn.disabled = true; lbl.textContent = 'Génération PDF...'; element.classList.add('pdf-export-mode');
+      html2pdf().set({
+        margin: [8, 8, 8, 8], filename, image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-      };
-
-      html2pdf()
-        .set(opt)
-        .from(element)
-        .save()
-        .then(() => {
-          element.classList.remove('pdf-export-mode');
-          btn.disabled = false;
-          lbl.textContent = 'Sauvegarder en PDF';
-          showToast(`Fichier « ${filename} » sauvegardé en PDF !`, 'success');
-        })
-        .catch(() => {
-          element.classList.remove('pdf-export-mode');
-          btn.disabled = false;
-          lbl.textContent = 'Sauvegarder en PDF';
-          window.print();
-        });
+      }).from(element).save().then(() => {
+        element.classList.remove('pdf-export-mode'); btn.disabled = false; lbl.textContent = 'Sauvegarder en PDF';
+        showToast(`Fichier « ${filename} » sauvegardé en PDF !`, 'success');
+      }).catch(() => {
+        element.classList.remove('pdf-export-mode'); btn.disabled = false; lbl.textContent = 'Sauvegarder en PDF'; window.print();
+      });
     }
 
     // =========================================================================
     // 9. PARTIE 4 : MODULE VIDÉO ANIMATION 3D HAUTE DÉFINITION (8 ÉTAPES)
     // =========================================================================
     const EIGHT_STAGES = [
-      {
-        id: 0,
-        lot: 'Étape 1/8 — Protection & Curage',
-        desc: 'Protection des sols parties communes, dépose sanitaires/meubles et mise en sacs à gravats.',
-        materials: 'Bâches protection, sacs à gravats tissés, dépose ancien carrelage'
-      },
-      {
-        id: 1,
-        lot: 'Étape 2/8 — Ossature Métallique & Isolation',
-        desc: 'Pose des rails R48, montants verticaux M48 et insertion des panneaux de laine de verre acoustique.',
-        materials: 'Rails acier galvanisé R48, montants M48, laine de verre 45mm'
-      },
-      {
-        id: 2,
-        lot: 'Étape 3/8 — Plaques BA13 & Bâtis Portes',
-        desc: 'Vissage des plaques de plâtre BA13 hydrofuges (vertes) et standards, création niches et bâtis portes 73.',
-        materials: 'Plaques BA13 hydrofuge (zones humides) & BA13 standard, bâti porte 73'
-      },
-      {
-        id: 3,
-        lot: 'Étape 4/8 — Réseaux Électricité NF C 15-100',
-        desc: 'Passage des gaines ICTA encastrées, boîtiers d’encastrement, câblage 3G1.5/2.5/6 et tableau Schneider.',
-        materials: 'Gaines ICTA annelées, boîtes d’encastrement, appareillage Schneider'
-      },
-      {
-        id: 4,
-        lot: 'Étape 5/8 — Plomberie Cuivre, PVC & Bâti Geberit',
-        desc: 'Brasage alimentations cuivre EC/EF, évacuations PVC Ø32/40/100 et fixation bâti WC Geberit.',
-        materials: 'Tubes cuivre EC/EF, colliers laiton, PVC évacuation, bâti Geberit'
-      },
-      {
-        id: 5,
-        lot: 'Étape 6/8 — Ragréage, Étanchéité Wedi & Enduits',
-        desc: 'Coulage ragréage sol, receveur et panneaux étanches Wedi, bandes à joints et 2 passes enduits gros/fin.',
-        materials: 'Ragréage autolissant, receveur & étanchéité Wedi, enduit lissage'
-      },
-      {
-        id: 6,
-        lot: 'Étape 7/8 — Carrelage 60×60, Sols & Peinture',
-        desc: 'Pose grès cérame travertin 60×60 avec croisillons, parquet/moquette chambres, peinture mat & velours.',
-        materials: 'Carrelage travertin 60×60, joints hydrofuges, moquette, peinture Gori'
-      },
-      {
-        id: 7,
-        lot: 'Étape 8/8 — Menuiseries, Cuisine en L & Sanitaires',
-        desc: 'Pose tasseaux chêne cannelé, meuble vasque + miroir LED, paroi douche verre, cuisine en L et WC suspendu.',
-        materials: 'Tasseaux chêne cannelé, verre sécurit, cuisine chêne/anthracite, LED'
-      }
+      { id: 0, lot: 'Étape 1/8 — Protection & Curage', desc: 'Protection des sols parties communes, dépose sanitaires/meubles et mise en sacs à gravats.', materials: 'Bâches protection, sacs à gravats tissés, dépose ancien carrelage' },
+      { id: 1, lot: 'Étape 2/8 — Ossature Métallique & Isolation', desc: 'Pose des rails R48, montants verticaux M48 et insertion des panneaux de laine de verre acoustique.', materials: 'Rails acier galvanisé R48, montants M48, laine de verre 45mm' },
+      { id: 2, lot: 'Étape 3/8 — Plaques BA13 & Bâtis Portes', desc: 'Vissage des plaques de plâtre BA13 hydrofuges (vertes) et standards, création niches et bâtis portes 73.', materials: 'Plaques BA13 hydrofuge (zones humides) & BA13 standard, bâti porte 73' },
+      { id: 3, lot: 'Étape 4/8 — Réseaux Électricité NF C 15-100', desc: 'Passage des gaines ICTA encastrées, boîtiers d’encastrement, câblage 3G1.5/2.5/6 et tableau Schneider.', materials: 'Gaines ICTA annelées, boîtes d’encastrement, appareillage Schneider' },
+      { id: 4, lot: 'Étape 5/8 — Plomberie Cuivre, PVC & Bâti Geberit', desc: 'Brasage alimentations cuivre EC/EF, évacuations PVC Ø32/40/100 et fixation bâti WC Geberit.', materials: 'Tubes cuivre EC/EF, colliers laiton, PVC évacuation, bâti Geberit' },
+      { id: 5, lot: 'Étape 6/8 — Ragréage, Étanchéité Wedi & Enduits', desc: 'Coulage ragréage sol, receveur et panneaux étanches Wedi, bandes à joints et 2 passes enduits gros/fin.', materials: 'Ragréage autolissant, receveur & étanchéité Wedi, enduit lissage' },
+      { id: 6, lot: 'Étape 7/8 — Carrelage 60×60, Sols & Peinture', desc: 'Pose grès cérame travertin 60×60 avec croisillons, parquet/moquette chambres, peinture mat & velours.', materials: 'Carrelage travertin 60×60, joints hydrofuges, moquette, peinture Gori' },
+      { id: 7, lot: 'Étape 8/8 — Menuiseries, Cuisine en L & Sanitaires', desc: 'Pose tasseaux chêne cannelé, meuble vasque + miroir LED, paroi douche verre, cuisine en L et WC suspendu.', materials: 'Tasseaux chêne cannelé, verre sécurit, cuisine chêne/anthracite, LED' }
     ];
 
     let threeCtx = {
-      initialized: false,
-      scene: null,
-      camera: null,
-      renderer: null,
-      roomGroup: null,
-      isDragging: false,
-      prevMouse: { x: 0, y: 0 },
+      initialized: false, scene: null, camera: null, renderer: null, roomGroup: null,
+      isDragging: false, prevMouse: { x: 0, y: 0 },
       spherical: { radius: 5.2, theta: Math.PI / 4, phi: Math.PI / 3.1 },
-      targetLookAt: null,
-      selectedRoomIdx: 0,
-      stageIndex: 0,
-      stageProgress: 0,
-      isPlaying: false,
-      speed: 1,
-      lastTime: 0,
-      textures: {}
+      targetLookAt: null, selectedRoomIdx: 0, stageIndex: 0, stageProgress: 0,
+      isPlaying: false, speed: 1, lastTime: 0, textures: {}
     };
+    let webmRecorder = null, webmChunks = [], isWebmRec = false;
 
-    let webmRecorder = null;
-    let webmChunks = [];
-    let isWebmRec = false;
-
-    // Génération de textures procédurales haute précision pour chaque matériau de construction
     function createProceduralTextures() {
       if (threeCtx.textures.travertine) return;
-
-      // 1. Travertin / Grès cérame 60x60 avec joints visibles
-      const cTrav = document.createElement('canvas');
-      cTrav.width = 512; cTrav.height = 512;
-      const gT = cTrav.getContext('2d');
-      gT.fillStyle = '#e6ddd2';
-      gT.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 65; i++) {
-        gT.strokeStyle = i % 2 === 0 ? 'rgba(180, 162, 140, 0.38)' : 'rgba(255, 253, 248, 0.48)';
-        gT.lineWidth = 1 + Math.random() * 2.5;
-        gT.beginPath();
-        let y = Math.random() * 512;
-        gT.moveTo(0, y);
-        for (let x = 0; x <= 512; x += 64) gT.lineTo(x, y + (Math.random() - 0.5) * 12);
-        gT.stroke();
-      }
-      gT.strokeStyle = '#9e9283';
-      gT.lineWidth = 3;
-      gT.strokeRect(1.5, 1.5, 253, 253);
-      gT.strokeRect(256, 1.5, 254, 253);
-      gT.strokeRect(1.5, 256, 253, 254);
-      gT.strokeRect(256, 256, 254, 254);
-      const texTrav = new THREE.CanvasTexture(cTrav);
-      texTrav.wrapS = texTrav.wrapT = THREE.RepeatWrapping;
-      texTrav.repeat.set(2.5, 2.5);
+      const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return new THREE.CanvasTexture(c); };
+      const texTrav = mk(512, 512, gT => {
+        gT.fillStyle = '#e6ddd2'; gT.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 65; i++) {
+          gT.strokeStyle = i % 2 === 0 ? 'rgba(180,162,140,0.38)' : 'rgba(255,253,248,0.48)';
+          gT.lineWidth = 1 + Math.random() * 2.5; gT.beginPath(); let y = Math.random() * 512; gT.moveTo(0, y);
+          for (let x = 0; x <= 512; x += 64) gT.lineTo(x, y + (Math.random() - 0.5) * 12); gT.stroke();
+        }
+        gT.strokeStyle = '#9e9283'; gT.lineWidth = 3;
+        gT.strokeRect(1.5, 1.5, 253, 253); gT.strokeRect(256, 1.5, 254, 253); gT.strokeRect(1.5, 256, 253, 254); gT.strokeRect(256, 256, 254, 254);
+      });
+      texTrav.wrapS = texTrav.wrapT = THREE.RepeatWrapping; texTrav.repeat.set(2.5, 2.5);
       threeCtx.textures.travertine = texTrav;
-
-      // 2. Bois Cannelé Chêne (Tasseaux architecturaux & Meuble vasque)
-      const cFluted = document.createElement('canvas');
-      cFluted.width = 256; cFluted.height = 256;
-      const gF = cFluted.getContext('2d');
-      gF.fillStyle = '#a88259';
-      gF.fillRect(0, 0, 256, 256);
-      for (let x = 0; x < 256; x += 8) {
-        gF.fillStyle = '#6f5132';
-        gF.fillRect(x, 0, 3, 256);
-        gF.fillStyle = '#cca57a';
-        gF.fillRect(x + 3, 0, 3, 256);
-      }
-      const texFluted = new THREE.CanvasTexture(cFluted);
-      texFluted.wrapS = texFluted.wrapT = THREE.RepeatWrapping;
-      threeCtx.textures.flutedWood = texFluted;
-
-      // 3. Laine de verre isolante texturée (fibre jaune/ambre)
-      const cWool = document.createElement('canvas');
-      cWool.width = 256; cWool.height = 256;
-      const gW = cWool.getContext('2d');
-      gW.fillStyle = '#facc15';
-      gW.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 320; i++) {
-        gW.strokeStyle = i % 2 === 0 ? 'rgba(202, 138, 4, 0.45)' : 'rgba(254, 240, 138, 0.5)';
-        gW.lineWidth = 1.5;
-        gW.beginPath();
-        const rx = Math.random() * 256, ry = Math.random() * 256;
-        gW.moveTo(rx, ry);
-        gW.lineTo(rx + (Math.random() - 0.5) * 28, ry + (Math.random() - 0.5) * 28);
-        gW.stroke();
-      }
-      const texWool = new THREE.CanvasTexture(cWool);
-      texWool.wrapS = texWool.wrapT = THREE.RepeatWrapping;
-      threeCtx.textures.glassWool = texWool;
-
-      // 4. Plaque BA13 Hydrofuge (Verte) avec lignes de vissage
-      const cBa13 = document.createElement('canvas');
-      cBa13.width = 256; cBa13.height = 256;
-      const gP = cBa13.getContext('2d');
-      gP.fillStyle = '#86efac';
-      gP.fillRect(0, 0, 256, 256);
-      gP.strokeStyle = '#15803d';
-      gP.lineWidth = 2;
-      gP.strokeRect(2, 2, 252, 252);
-      gP.fillStyle = '#334155';
-      for (let y = 24; y < 256; y += 44) {
-        gP.beginPath(); gP.arc(28, y, 2.5, 0, Math.PI * 2); gP.fill();
-        gP.beginPath(); gP.arc(128, y, 2.5, 0, Math.PI * 2); gP.fill();
-        gP.beginPath(); gP.arc(228, y, 2.5, 0, Math.PI * 2); gP.fill();
-      }
-      threeCtx.textures.ba13Hydro = new THREE.CanvasTexture(cBa13);
-
-      // 5. Moquette tissée confortable (Chambres 1, 2, 3)
-      const cCarp = document.createElement('canvas');
-      cCarp.width = 256; cCarp.height = 256;
-      const gC = cCarp.getContext('2d');
-      gC.fillStyle = '#d6d3d1';
-      gC.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 600; i++) {
-        gC.fillStyle = i % 2 === 0 ? 'rgba(120, 113, 108, 0.25)' : 'rgba(250, 250, 249, 0.35)';
-        gC.fillRect(Math.random() * 256, Math.random() * 256, 3, 3);
-      }
-      const texCarp = new THREE.CanvasTexture(cCarp);
-      texCarp.wrapS = texCarp.wrapT = THREE.RepeatWrapping;
-      texCarp.repeat.set(4, 4);
-      threeCtx.textures.carpet = texCarp;
-
-      // 6. Parquet Chêne Clair (Séjour / Chambre 4)
-      const cOak = document.createElement('canvas');
-      cOak.width = 512; cOak.height = 512;
-      const gO = cOak.getContext('2d');
-      gO.fillStyle = '#cfa778';
-      gO.fillRect(0, 0, 512, 512);
-      for (let y = 0; y < 512; y += 64) {
-        gO.fillStyle = (y / 64) % 2 === 0 ? 'rgba(160, 115, 68, 0.25)' : 'rgba(225, 190, 145, 0.25)';
-        gO.fillRect(0, y, 512, 62);
-        gO.strokeStyle = '#8c6239';
-        gO.lineWidth = 1.5;
-        gO.beginPath(); gO.moveTo(0, y); gO.lineTo(512, y); gO.stroke();
-      }
-      const texOak = new THREE.CanvasTexture(cOak);
-      texOak.wrapS = texOak.wrapT = THREE.RepeatWrapping;
-      texOak.repeat.set(3, 3);
-      threeCtx.textures.oakFloor = texOak;
-
-      // 7. Papier peint végétal niche WC
-      const cBot = document.createElement('canvas');
-      cBot.width = 256; cBot.height = 256;
-      const gB = cBot.getContext('2d');
-      gB.fillStyle = '#e2e8f0';
-      gB.fillRect(0, 0, 256, 256);
-      gB.strokeStyle = '#475569';
-      gB.lineWidth = 3;
-      for (let k = 0; k < 22; k++) {
-        const bx = Math.random() * 256, by = 180 + Math.random() * 76;
-        gB.beginPath();
-        gB.moveTo(bx, by);
-        gB.quadraticCurveTo(bx + (Math.random() - 0.5) * 90, by - 90, bx + (Math.random() - 0.5) * 120, by - 160);
-        gB.stroke();
-      }
-      threeCtx.textures.botanical = new THREE.CanvasTexture(cBot);
+      threeCtx.textures.flutedWood = mk(256, 256, gF => {
+        gF.fillStyle = '#a88259'; gF.fillRect(0, 0, 256, 256);
+        for (let x = 0; x < 256; x += 8) { gF.fillStyle = '#6f5132'; gF.fillRect(x, 0, 3, 256); gF.fillStyle = '#cca57a'; gF.fillRect(x + 3, 0, 3, 256); }
+      });
+      threeCtx.textures.glassWool = mk(256, 256, gW => {
+        gW.fillStyle = '#facc15'; gW.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 320; i++) {
+          gW.strokeStyle = i % 2 === 0 ? 'rgba(202,138,4,0.45)' : 'rgba(254,240,138,0.5)';
+          gW.lineWidth = 1.5; gW.beginPath(); const rx = Math.random() * 256, ry = Math.random() * 256;
+          gW.moveTo(rx, ry); gW.lineTo(rx + (Math.random() - 0.5) * 28, ry + (Math.random() - 0.5) * 28); gW.stroke();
+        }
+      });
+      threeCtx.textures.ba13Hydro = mk(256, 256, gP => {
+        gP.fillStyle = '#86efac'; gP.fillRect(0, 0, 256, 256); gP.strokeStyle = '#15803d'; gP.lineWidth = 2; gP.strokeRect(2, 2, 252, 252);
+        gP.fillStyle = '#334155';
+        for (let y = 24; y < 256; y += 44) { [28,128,228].forEach(x => { gP.beginPath(); gP.arc(x, y, 2.5, 0, Math.PI * 2); gP.fill(); }); }
+      });
+      const texCarp = mk(256, 256, gC => {
+        gC.fillStyle = '#d6d3d1'; gC.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 600; i++) { gC.fillStyle = i % 2 === 0 ? 'rgba(120,113,108,0.25)' : 'rgba(250,250,249,0.35)'; gC.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
+      });
+      texCarp.wrapS = texCarp.wrapT = THREE.RepeatWrapping; texCarp.repeat.set(4, 4); threeCtx.textures.carpet = texCarp;
+      const texOak = mk(512, 512, gO => {
+        gO.fillStyle = '#cfa778'; gO.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 64) { gO.fillStyle = (y / 64) % 2 === 0 ? 'rgba(160,115,68,0.25)' : 'rgba(225,190,145,0.25)'; gO.fillRect(0, y, 512, 62); gO.strokeStyle = '#8c6239'; gO.lineWidth = 1.5; gO.beginPath(); gO.moveTo(0, y); gO.lineTo(512, y); gO.stroke(); }
+      });
+      texOak.wrapS = texOak.wrapT = THREE.RepeatWrapping; texOak.repeat.set(3, 3); threeCtx.textures.oakFloor = texOak;
+      threeCtx.textures.botanical = mk(256, 256, gB => {
+        gB.fillStyle = '#e2e8f0'; gB.fillRect(0, 0, 256, 256); gB.strokeStyle = '#475569'; gB.lineWidth = 3;
+        for (let k = 0; k < 22; k++) { const bx = Math.random() * 256, by = 180 + Math.random() * 76; gB.beginPath(); gB.moveTo(bx, by); gB.quadraticCurveTo(bx + (Math.random() - 0.5) * 90, by - 90, bx + (Math.random() - 0.5) * 120, by - 160); gB.stroke(); }
+      });
     }
 
     function initOrResizeThreeScene() {
       const container = document.getElementById('threejs-container');
       const canvasEl = document.getElementById('threejs-canvas');
       if (!container || !canvasEl || typeof THREE === 'undefined') return;
-
       const rect = container.getBoundingClientRect();
-      const w = Math.max(580, rect.width);
-      const h = Math.max(480, rect.height);
-
+      const w = Math.max(580, rect.width), h = Math.max(480, rect.height);
       if (!threeCtx.initialized) {
         createProceduralTextures();
-
-        threeCtx.scene = new THREE.Scene();
-        threeCtx.scene.background = new THREE.Color(0x0f172a);
-
+        threeCtx.scene = new THREE.Scene(); threeCtx.scene.background = new THREE.Color(0x0f172a);
         threeCtx.camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
         threeCtx.targetLookAt = new THREE.Vector3(0, 1.05, 0);
-
         threeCtx.renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, preserveDrawingBuffer: true });
-        threeCtx.renderer.setSize(w, h);
-        threeCtx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        threeCtx.renderer.setSize(w, h); threeCtx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         threeCtx.renderer.shadowMap.enabled = true;
-        threeCtx.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.88);
-        threeCtx.scene.add(hemiLight);
-
-        const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.98);
-        dirLight.position.set(5, 8.5, 6);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024;
-        dirLight.shadow.mapSize.height = 1024;
-        threeCtx.scene.add(dirLight);
-
-        const warmSpot = new THREE.PointLight(0xfef3c7, 0.72, 11);
-        warmSpot.position.set(0, 2.35, 0);
-        threeCtx.scene.add(warmSpot);
-
-        threeCtx.roomGroup = new THREE.Group();
-        threeCtx.scene.add(threeCtx.roomGroup);
-
-        canvasEl.addEventListener('mousedown', e => {
-          threeCtx.isDragging = true;
-          threeCtx.prevMouse = { x: e.clientX, y: e.clientY };
-        });
+        threeCtx.scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.88));
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.98); dirLight.position.set(5, 8.5, 6); dirLight.castShadow = true; threeCtx.scene.add(dirLight);
+        const warmSpot = new THREE.PointLight(0xfef3c7, 0.72, 11); warmSpot.position.set(0, 2.35, 0); threeCtx.scene.add(warmSpot);
+        threeCtx.roomGroup = new THREE.Group(); threeCtx.scene.add(threeCtx.roomGroup);
+        canvasEl.addEventListener('mousedown', e => { threeCtx.isDragging = true; threeCtx.prevMouse = { x: e.clientX, y: e.clientY }; });
         window.addEventListener('mouseup', () => { threeCtx.isDragging = false; });
         window.addEventListener('mousemove', e => {
           if (!threeCtx.isDragging || currentTab !== 4) return;
-          const dx = e.clientX - threeCtx.prevMouse.x;
-          const dy = e.clientY - threeCtx.prevMouse.y;
+          const dx = e.clientX - threeCtx.prevMouse.x, dy = e.clientY - threeCtx.prevMouse.y;
           threeCtx.prevMouse = { x: e.clientX, y: e.clientY };
           threeCtx.spherical.theta -= dx * 0.008;
           threeCtx.spherical.phi = Math.max(0.24, Math.min(Math.PI / 2.04, threeCtx.spherical.phi - dy * 0.008));
           updateCameraPosition();
         });
         canvasEl.addEventListener('wheel', e => {
-          if (currentTab !== 4) return;
-          e.preventDefault();
+          if (currentTab !== 4) return; e.preventDefault();
           threeCtx.spherical.radius = Math.max(2.1, Math.min(14, threeCtx.spherical.radius + e.deltaY * 0.004));
           updateCameraPosition();
         }, { passive: false });
-
-        threeCtx.initialized = true;
-        updateCameraPosition();
+        threeCtx.initialized = true; updateCameraPosition();
       } else {
-        threeCtx.camera.aspect = w / h;
-        threeCtx.camera.updateProjectionMatrix();
-        threeCtx.renderer.setSize(w, h);
+        threeCtx.camera.aspect = w / h; threeCtx.camera.updateProjectionMatrix(); threeCtx.renderer.setSize(w, h);
       }
     }
-
-    window.addEventListener('resize', () => {
-      if (currentTab === 4) initOrResizeThreeScene();
-    });
+    window.addEventListener('resize', () => { if (currentTab === 4) initOrResizeThreeScene(); });
 
     function updateCameraPosition() {
       if (!threeCtx.camera) return;
@@ -2508,565 +2070,226 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
     function set3DCameraPreset(preset) {
       const room = currentProject.rooms[threeCtx.selectedRoomIdx] || currentProject.rooms[0];
       const maxDim = Math.max(room.L, room.W);
-      if (preset === 'iso' || preset === 'orbit') {
-        threeCtx.spherical = { radius: maxDim * 2.1, theta: Math.PI / 4, phi: Math.PI / 3.1 };
-        threeCtx.targetLookAt.set(0, room.H * 0.42, 0);
-      } else if (preset === 'eye') {
-        threeCtx.spherical = { radius: maxDim * 1.12, theta: Math.PI / 5, phi: Math.PI / 2.15 };
-        threeCtx.targetLookAt.set(-room.L * 0.1, 1.25, -room.W * 0.1);
-      } else if (preset === 'top') {
-        threeCtx.spherical = { radius: maxDim * 2.2, theta: 0.01, phi: 0.25 };
-        threeCtx.targetLookAt.set(0, 0.2, 0);
-      }
+      if (preset === 'iso' || preset === 'orbit') { threeCtx.spherical = { radius: maxDim * 2.1, theta: Math.PI / 4, phi: Math.PI / 3.1 }; threeCtx.targetLookAt.set(0, room.H * 0.42, 0); }
+      else if (preset === 'eye') { threeCtx.spherical = { radius: maxDim * 1.12, theta: Math.PI / 5, phi: Math.PI / 2.15 }; threeCtx.targetLookAt.set(-room.L * 0.1, 1.25, -room.W * 0.1); }
+      else if (preset === 'top') { threeCtx.spherical = { radius: maxDim * 2.2, theta: 0.01, phi: 0.25 }; threeCtx.targetLookAt.set(0, 0.2, 0); }
       updateCameraPosition();
     }
 
     function populateAnimRoomSelector() {
       const sel = document.getElementById('anim-room-select');
-      sel.innerHTML = currentProject.rooms.map((r, i) =>
-        `<option value="${i}" ${i === threeCtx.selectedRoomIdx ? 'selected' : ''}>${r.name} (${(r.L * r.W).toFixed(2)} m²)</option>`
-      ).join('');
+      sel.innerHTML = currentProject.rooms.map((r, i) => `<option value="${i}" ${i === threeCtx.selectedRoomIdx ? 'selected' : ''}>${r.name} (${(r.L * r.W).toFixed(2)} m²)</option>`).join('');
     }
-
     function selectAnimatedRoom(idxStr) {
-      threeCtx.selectedRoomIdx = parseInt(idxStr, 10) || 0;
-      threeCtx.stageIndex = 0;
-      threeCtx.stageProgress = 0;
-      set3DCameraPreset(document.getElementById('anim-camera-select').value);
-      refresh3DSceneForSelectedRoom();
+      threeCtx.selectedRoomIdx = parseInt(idxStr, 10) || 0; threeCtx.stageIndex = 0; threeCtx.stageProgress = 0;
+      set3DCameraPreset(document.getElementById('anim-camera-select').value); refresh3DSceneForSelectedRoom();
     }
 
-    // Construction 3D haute définition : formes détaillées des matériaux et mise en œuvre par étape
     function rebuild3DRoomGeometry() {
       if (!threeCtx.initialized) return;
-      const group = threeCtx.roomGroup;
-      while (group.children.length > 0) {
-        group.remove(group.children[0]);
-      }
-
+      const group = threeCtx.roomGroup; while (group.children.length > 0) group.remove(group.children[0]);
       const room = currentProject.rooms[threeCtx.selectedRoomIdx] || currentProject.rooms[0];
-      const L = Number(room.L) || 2.5;
-      const W = Number(room.W) || 2.0;
-      const H = Number(room.H) || 2.5;
-      const stage = threeCtx.stageIndex;
-      const prog = threeCtx.stageProgress;
+      const L = Number(room.L) || 2.5, W = Number(room.W) || 2.0, H = Number(room.H) || 2.5;
+      const stage = threeCtx.stageIndex, prog = threeCtx.stageProgress;
+      const addBox = (w, h, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
+      const addCyl = (rt, rb, h, x, y, z, mat, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 20), mat); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; m.receiveShadow = true; group.add(m); return m; };
 
-      const addBox = (w, h, d, x, y, z, mat) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        mesh.position.set(x, y, z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        group.add(mesh);
-        return mesh;
-      };
-
-      const addCyl = (rt, rb, h, x, y, z, mat, rx = 0, rz = 0) => {
-        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 20), mat);
-        mesh.position.set(x, y, z);
-        mesh.rotation.set(rx, 0, rz);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        group.add(mesh);
-        return mesh;
-      };
-
-      // 1. DALLE DE SOL SELON L'ÉTAPE DE CHANTIER
       let floorMat;
-      if (stage === 0) {
-        // Bâche de protection bleue/grise posée au sol
-        floorMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.75 });
-      } else if (stage >= 1 && stage <= 4) {
-        // Chape béton brut après dépose
-        floorMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.95 });
-      } else if (stage === 5) {
-        // Ragréage autolissant gris satiné frais
-        floorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.08 });
-      } else {
-        // Étapes 6 & 7 : Revêtement final de la pièce
-        if (room.kind === 'bathroom' || room.kind === 'wc') {
-          floorMat = new THREE.MeshStandardMaterial({ map: threeCtx.textures.travertine, roughness: 0.35 });
-        } else if (room.kind === 'bedroom') {
-          floorMat = new THREE.MeshStandardMaterial({ map: threeCtx.textures.carpet, roughness: 0.85 });
-        } else {
-          floorMat = new THREE.MeshStandardMaterial({ map: threeCtx.textures.oakFloor, roughness: 0.35 });
-        }
-      }
+      if (stage === 0) floorMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.75 });
+      else if (stage >= 1 && stage <= 4) floorMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.95 });
+      else if (stage === 5) floorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, metalness: 0.08 });
+      else floorMat = (room.kind === 'bathroom' || room.kind === 'wc') ? new THREE.MeshStandardMaterial({ map: threeCtx.textures.travertine, roughness: 0.35 }) : (room.kind === 'bedroom' ? new THREE.MeshStandardMaterial({ map: threeCtx.textures.carpet, roughness: 0.85 }) : new THREE.MeshStandardMaterial({ map: threeCtx.textures.oakFloor, roughness: 0.35 }));
       addBox(L + 0.26, 0.14, W + 0.26, 0, -0.07, 0, floorMat);
 
-      // 2. ENVELOPPE MURALE MAÇONNÉE DE BASE (Murs Nord et Ouest)
       const masonryMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
       addBox(L + 0.26, H, 0.12, 0, H / 2, -W / 2 - 0.08, masonryMat);
       addBox(0.12, H, W, -L / 2 - 0.08, H / 2, 0, masonryMat);
 
-      // =====================================================================
-      // ÉTAPE 1 (stage === 0) : PROTECTION & CURAGE / DÉMOLITION
-      // =====================================================================
       if (stage === 0) {
-        // Anciens équipements à déposer + sacs à gravats tissés blancs remplis
-        const oldFixtureMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
-        if (room.kind === 'bathroom') {
-          addBox(Math.min(1.45, L * 0.62), 0.50, 0.68, -L / 2 + 0.78, 0.25, -W / 2 + 0.36, oldFixtureMat);
-        }
+        if (room.kind === 'bathroom') addBox(Math.min(1.45, L * 0.62), 0.50, 0.68, -L / 2 + 0.78, 0.25, -W / 2 + 0.36, new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 }));
         const bagMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
         const rubbleTop = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.95 });
-        for (let b = 0; b < 5; b++) {
-          const bx = -L * 0.25 + (b % 3) * 0.38;
-          const bz = W * 0.12 + Math.floor(b / 3) * 0.35;
-          addCyl(0.14, 0.16, 0.36, bx, 0.18, bz, bagMat);
-          addCyl(0.12, 0.12, 0.06, bx, 0.37, bz, rubbleTop);
-        }
+        for (let b = 0; b < 5; b++) { const bx = -L * 0.25 + (b % 3) * 0.38, bz = W * 0.12 + Math.floor(b / 3) * 0.35; addCyl(0.14, 0.16, 0.36, bx, 0.18, bz, bagMat); addCyl(0.12, 0.12, 0.06, bx, 0.37, bz, rubbleTop); }
       }
-
-      // =====================================================================
-      // ÉTAPE 2 (stage === 1) : OSSATURE MÉTALLIQUE (RAILS R48 + MONTANTS M48) & LAINE DE VERRE
-      // =====================================================================
       if (stage >= 1 && stage <= 2) {
         const steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.78, roughness: 0.25 });
         const woolMat = new THREE.MeshStandardMaterial({ map: threeCtx.textures.glassWool, roughness: 0.9 });
-
-        // Rail bas R48 & Rail haut R48 sur mur Nord
-        addBox(L, 0.04, 0.048, 0, 0.02, -W / 2 + 0.025, steelMat);
-        addBox(L, 0.04, 0.048, 0, H - 0.02, -W / 2 + 0.025, steelMat);
-
-        // Montants verticaux M48 tous les 60 cm + panneaux de laine de verre entre montants
+        addBox(L, 0.04, 0.048, 0, 0.02, -W / 2 + 0.025, steelMat); addBox(L, 0.04, 0.048, 0, H - 0.02, -W / 2 + 0.025, steelMat);
         for (let sx = -L / 2 + 0.05; sx <= L / 2 - 0.05; sx += 0.58) {
           addBox(0.045, H, 0.048, sx, H / 2, -W / 2 + 0.025, steelMat);
-          if (sx + 0.54 <= L / 2) {
-            addBox(0.52, H * 0.96, 0.04, sx + 0.29, H * 0.48, -W / 2 + 0.02, woolMat);
-          }
+          if (sx + 0.54 <= L / 2) addBox(0.52, H * 0.96, 0.04, sx + 0.29, H * 0.48, -W / 2 + 0.02, woolMat);
         }
       }
-
-      // =====================================================================
-      // ÉTAPE 3 (stage >= 2) : PLAQUES BA13 HYDROFUGES (VERTES) OU STANDARDS + BÂTI PORTE 73
-      // =====================================================================
       if (stage >= 2) {
         let wallSurfaceMat;
-        if (stage === 2) {
-          // Plaque BA13 verte hydrofuge visible avec vis
-          wallSurfaceMat = (room.kind === 'bathroom' || room.kind === 'wc')
-            ? new THREE.MeshStandardMaterial({ map: threeCtx.textures.ba13Hydro, roughness: 0.65 })
-            : new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
-        } else if (stage >= 3 && stage <= 5) {
-          // Enduit blanc lisse
-          wallSurfaceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
-        } else {
-          // Étapes 7 & 8 : Carrelage mural travertin ou Peinture velours blanc
-          wallSurfaceMat = (room.kind === 'bathroom' || room.kind === 'wc')
-            ? new THREE.MeshStandardMaterial({ map: threeCtx.textures.travertine, roughness: 0.35 })
-            : new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
-        }
-
-        // Doublage BA13 mur Nord & mur Ouest
+        if (stage === 2) wallSurfaceMat = (room.kind === 'bathroom' || room.kind === 'wc') ? new THREE.MeshStandardMaterial({ map: threeCtx.textures.ba13Hydro, roughness: 0.65 }) : new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+        else if (stage >= 3 && stage <= 5) wallSurfaceMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+        else wallSurfaceMat = (room.kind === 'bathroom' || room.kind === 'wc') ? new THREE.MeshStandardMaterial({ map: threeCtx.textures.travertine, roughness: 0.35 }) : new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
         addBox(L + 0.14, H, 0.025, 0, H / 2, -W / 2 + 0.055, wallSurfaceMat);
         addBox(0.025, H, W, -L / 2 + 0.055, H / 2, 0, wallSurfaceMat);
-
-        // Bâti porte 73 cm bois sur retour droit
         const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 });
         addBox(0.06, 2.04, 0.08, L / 2 - 0.12, 1.02, W / 2 - 0.85, doorFrameMat);
         addBox(0.06, 2.04, 0.08, L / 2 - 0.12, 1.02, W / 2 - 0.10, doorFrameMat);
         addBox(0.06, 0.06, 0.81, L / 2 - 0.12, 2.04, W / 2 - 0.475, doorFrameMat);
       }
-
-      // =====================================================================
-      // ÉTAPE 4 (stage === 3) : ÉLECTRICITÉ NF C 15-100 (GAINES ICTA + TABLEAU SCHNEIDER)
-      // =====================================================================
       if (stage === 3) {
         const ictaGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
         const boxBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
         const schneiderWhite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 });
-
-        // Gaines ICTA verticales et horizontales + boîtes d'encastrement
         addCyl(0.014, 0.014, H * 0.82, -L * 0.25, H * 0.45, -W / 2 + 0.075, ictaGreen);
         addCyl(0.014, 0.014, H * 0.65, L * 0.28, H * 0.45, -W / 2 + 0.075, ictaGreen);
         addBox(0.08, 0.08, 0.04, L * 0.28, 1.05, -W / 2 + 0.08, boxBlue);
         addBox(0.08, 0.08, 0.04, -L * 0.25, 0.32, -W / 2 + 0.08, boxBlue);
-
-        // Tableau électrique Schneider 2 rangées + disjoncteurs
         addBox(0.28, 0.38, 0.09, L / 2 - 0.28, 1.48, -W / 2 + 0.10, schneiderWhite);
-        addBox(0.22, 0.06, 0.02, L / 2 - 0.28, 1.56, -W / 2 + 0.15, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-        addBox(0.22, 0.06, 0.02, L / 2 - 0.28, 1.42, -W / 2 + 0.15, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
       }
-
-      // =====================================================================
-      // ÉTAPE 5 (stage === 4) : PLOMBERIE CUIVRE EC/EF, PVC & BÂTI GEBERIT
-      // =====================================================================
       if (stage === 4) {
         const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.22 });
         const pvcMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 });
         const geberitBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.55, roughness: 0.35 });
-
-        // Tubes cuivre Eau Chaude & Eau Froide
         addCyl(0.011, 0.011, 1.35, -L / 2 + 0.42, 0.68, -W / 2 + 0.08, copperMat);
         addCyl(0.011, 0.011, 1.35, -L / 2 + 0.52, 0.68, -W / 2 + 0.08, copperMat);
-        // Collecteur PVC Ø40 / Ø100
         addCyl(0.025, 0.025, L * 0.65, -L * 0.1, 0.14, -W / 2 + 0.10, pvcMat, 0, Math.PI / 2);
-
         if (room.kind === 'wc' || room.kind === 'bathroom') {
-          // Châssis métallique bleu Geberit + réservoir encastré blanc + pipe PVC Ø100
           addBox(0.50, 1.14, 0.16, 0, 0.57, -W / 2 + 0.15, geberitBlue);
           addBox(0.42, 0.46, 0.12, 0, 0.82, -W / 2 + 0.15, new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
           addCyl(0.05, 0.05, 0.38, 0, 0.22, -W / 2 + 0.22, pvcMat, Math.PI / 2, 0);
         }
       }
-
-      // =====================================================================
-      // ÉTAPE 6 (stage === 5) : ÉTANCHÉITÉ WEDI, RAGRÉAGE & BANDES À JOINTS
-      // =====================================================================
       if (stage === 5) {
-        const wediMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 });
         if (room.kind === 'bathroom') {
-          // Receveur à carreler Wedi bleu avec pente centrale
-          const trayW = Math.min(1.15, L * 0.48);
-          const trayD = Math.min(0.85, W * 0.52);
-          addBox(trayW, 0.045, trayD, -L / 2 + trayW / 2 + 0.06, 0.022, -W / 2 + trayD / 2 + 0.06, wediMat);
+          const trayW = Math.min(1.15, L * 0.48), trayD = Math.min(0.85, W * 0.52);
+          addBox(trayW, 0.045, trayD, -L / 2 + trayW / 2 + 0.06, 0.022, -W / 2 + trayD / 2 + 0.06, new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 }));
         }
-        // Bandes de jointoiement blanches sur plaques BA13
-        const jointMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-        addBox(0.06, H, 0.005, 0, H / 2, -W / 2 + 0.07, jointMat);
+        addBox(0.06, H, 0.005, 0, H / 2, -W / 2 + 0.07, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
       }
-
-      // =====================================================================
-      // ÉTAPES 7 & 8 (stage >= 6) : CARRELAGE 60x60, PAROIS VERRE, MEUBLES & CUISINE EN L
-      // =====================================================================
       if (stage >= 6) {
         const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, metalness: 0.8, roughness: 0.22 });
-        const glassMat = new THREE.MeshPhysicalMaterial({
-          color: 0xe0f2fe, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.1
-        });
+        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.1 });
         const flutedMat = new THREE.MeshStandardMaterial({ map: threeCtx.textures.flutedWood, roughness: 0.52 });
         const ceramicWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 });
-
         if (room.kind === 'bathroom') {
-          // Receveur douche extra-plat blanc + caniveau laiton
-          const trayW = Math.min(1.18, L * 0.48);
-          const trayD = Math.min(0.88, W * 0.52);
+          const trayW = Math.min(1.18, L * 0.48), trayD = Math.min(0.88, W * 0.52);
           addBox(trayW, 0.04, trayD, -L / 2 + trayW / 2 + 0.06, 0.02, -W / 2 + trayD / 2 + 0.06, ceramicWhite);
-          addBox(0.60, 0.006, 0.04, -L / 2 + 0.45, 0.043, -W / 2 + 0.16, brassMat);
-
-          // Colonne de douche pluie laiton brossé
           addCyl(0.012, 0.012, 1.18, -L / 2 + 0.42, 1.38, -W / 2 + 0.09, brassMat);
-          addCyl(0.12, 0.12, 0.015, -L / 2 + 0.42, 1.98, -W / 2 + 0.28, brassMat);
-
-          // Paroi vitrée sécurit + profilé laiton
           addBox(trayW, Math.min(1.98, H * 0.80), 0.02, -L / 2 + trayW / 2 + 0.06, Math.min(0.99, H * 0.40), -W / 2 + trayD + 0.06, glassMat);
-
           if (stage === 7) {
-            // Panneau architectural tasseaux bois cannelé
-            addBox(0.16, H * 0.96, 0.035, -L / 2 + trayW + 0.16, H * 0.48, -W / 2 + 0.075, flutedMat);
-
-            // Meuble vasque suspendu bois cannelé 2 tiroirs + plan vasque céramique blanc + mitigeur laiton
             const vx = Math.min(L / 2 - 0.52, -L / 2 + trayW + 0.72);
             addBox(0.84, 0.48, 0.46, vx, 0.62, -W / 2 + 0.29, flutedMat);
             addBox(0.86, 0.04, 0.48, vx, 0.88, -W / 2 + 0.29, ceramicWhite);
-            addCyl(0.015, 0.018, 0.16, vx, 0.98, -W / 2 + 0.14, brassMat);
-
-            // Miroir rond rétroéclairé LED chaud
-            const mirrorMesh = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.38, 0.38, 0.025, 36),
-              new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xfef08a, emissiveIntensity: 0.42, roughness: 0.12 })
-            );
-            mirrorMesh.rotation.x = Math.PI / 2;
-            mirrorMesh.position.set(vx, 1.52, -W / 2 + 0.075);
-            group.add(mirrorMesh);
-
-            // Sèche-serviette vertical sur mur Ouest
-            addBox(0.04, 1.10, 0.50, -L / 2 + 0.09, 1.25, W / 2 - 0.45, ceramicWhite);
+            const mirrorMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.025, 36), new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xfef08a, emissiveIntensity: 0.42, roughness: 0.12 }));
+            mirrorMesh.rotation.x = Math.PI / 2; mirrorMesh.position.set(vx, 1.52, -W / 2 + 0.075); group.add(mirrorMesh);
           }
         } else if (room.kind === 'wc') {
-          // Habillage coffrage bâti Geberit en travertin + tablette + niche papier peint végétal
-          addBox(L * 0.92, 1.16, 0.22, 0, 0.58, -W / 2 + 0.17,
-            new THREE.MeshStandardMaterial({ map: threeCtx.textures.travertine, roughness: 0.35 }));
-          addBox(L * 0.94, 0.03, 0.24, 0, 1.17, -W / 2 + 0.18, flutedMat);
-          addBox(L * 0.90, 0.98, 0.02, 0, 1.72, -W / 2 + 0.075,
-            new THREE.MeshStandardMaterial({ map: threeCtx.textures.botanical, roughness: 0.7 }));
-
-          if (stage === 7) {
-            // Cuvette WC suspendue blanche + plaque chromée double touche
-            addBox(0.36, 0.34, 0.52, 0, 0.42, -W / 2 + 0.52, ceramicWhite);
-            addBox(0.22, 0.14, 0.02, 0, 0.96, -W / 2 + 0.29,
-              new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 }));
-            // Lave-mains bois cannelé & vasque blanche
-            addBox(0.26, 0.22, 0.44, -L / 2 + 0.19, 0.76, 0.15, flutedMat);
-            addBox(0.24, 0.10, 0.40, -L / 2 + 0.19, 0.92, 0.15, ceramicWhite);
-          }
+          addBox(L * 0.92, 1.16, 0.22, 0, 0.58, -W / 2 + 0.17, new THREE.MeshStandardMaterial({ map: threeCtx.textures.travertine, roughness: 0.35 }));
+          addBox(L * 0.90, 0.98, 0.02, 0, 1.72, -W / 2 + 0.075, new THREE.MeshStandardMaterial({ map: threeCtx.textures.botanical, roughness: 0.7 }));
+          if (stage === 7) addBox(0.36, 0.34, 0.52, 0, 0.42, -W / 2 + 0.52, ceramicWhite);
         } else if (room.kind === 'kitchen_living') {
-          // Cuisine d'angle chêne naturel & plan de travail anthracite + îlot + hotte + four
-          const oakMat = flutedMat;
           const darkTopMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.25 });
-          const inoxMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
-
-          const cabLenX = Math.min(3.10, L * 0.56);
-          const cabLenZ = Math.min(2.35, W * 0.48);
-
-          // Meubles bas en L + plan de travail anthracite
-          addBox(cabLenX, 0.86, 0.60, -L / 2 + cabLenX / 2 + 0.07, 0.43, -W / 2 + 0.37, oakMat);
+          const cabLenX = Math.min(3.10, L * 0.56), cabLenZ = Math.min(2.35, W * 0.48);
+          addBox(cabLenX, 0.86, 0.60, -L / 2 + cabLenX / 2 + 0.07, 0.43, -W / 2 + 0.37, flutedMat);
           addBox(cabLenX + 0.02, 0.04, 0.62, -L / 2 + cabLenX / 2 + 0.07, 0.88, -W / 2 + 0.37, darkTopMat);
-
-          addBox(0.60, 0.86, cabLenZ, -L / 2 + 0.37, 0.43, -W / 2 + cabLenZ / 2 + 0.07, oakMat);
-          addBox(0.62, 0.04, cabLenZ + 0.02, -L / 2 + 0.37, 0.88, -W / 2 + cabLenZ / 2 + 0.07, darkTopMat);
-
-          if (stage === 7) {
-            // Meubles hauts chêne + bande LED chaude sous meubles + hotte inox + four encastré + îlot
-            addBox(cabLenX, 0.66, 0.36, -L / 2 + cabLenX / 2 + 0.07, 1.82, -W / 2 + 0.25, oakMat);
-            addBox(cabLenX - 0.1, 0.015, 0.06, -L / 2 + cabLenX / 2 + 0.07, 1.48, -W / 2 + 0.26,
-              new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 0.8 }));
-            addBox(0.36, 0.66, cabLenZ, -L / 2 + 0.25, 1.82, -W / 2 + cabLenZ / 2 + 0.07, oakMat);
-
-            // Four inox/noir intégré
-            addBox(0.58, 0.58, 0.04, -L / 2 + 1.55, 0.52, -W / 2 + 0.67, inoxMat);
-            addBox(0.46, 0.38, 0.045, -L / 2 + 1.55, 0.54, -W / 2 + 0.68, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-
-            // Évier noir & col de cygne inox sur retour Ouest
-            addBox(0.46, 0.03, 0.54, -L / 2 + 0.37, 0.90, -W / 2 + 1.45, darkTopMat);
-            addCyl(0.012, 0.012, 0.26, -L / 2 + 0.22, 1.03, -W / 2 + 1.45, inoxMat);
-
-            // Îlot central double
-            addBox(1.45, 0.88, 0.78, 0.45, 0.44, 0.45, oakMat);
-            addBox(1.50, 0.04, 0.82, 0.45, 0.90, 0.45, darkTopMat);
-          }
-        } else {
-          // Chambres / Entrée : Dressing PAX, cache-radiateur médium peint & ventilateur plafond
-          if (stage === 7) {
-            const mdfWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
-            // Dressing 2 doubles portes
-            addBox(1.55, Math.min(2.25, H * 0.86), 0.58, -L / 2 + 0.84, Math.min(1.12, H * 0.43), -W / 2 + 0.36, mdfWhite);
-            // Cache-radiateur sur mesure sous fenêtre
-            addBox(1.15, 0.76, 0.22, L * 0.25, 0.38, -W / 2 + 0.18, mdfWhite);
-          }
+          addBox(0.60, 0.86, cabLenZ, -L / 2 + 0.37, 0.43, -W / 2 + cabLenZ / 2 + 0.07, flutedMat);
+          if (stage === 7) { addBox(1.45, 0.88, 0.78, 0.45, 0.44, 0.45, flutedMat); addBox(1.50, 0.04, 0.82, 0.45, 0.90, 0.45, darkTopMat); }
         }
       }
-
       group.scale.y = 0.97 + 0.03 * Math.min(1, prog * 1.5);
     }
 
     function refresh3DSceneForSelectedRoom() {
       const room = currentProject.rooms[threeCtx.selectedRoomIdx] || currentProject.rooms[0];
-      document.getElementById('hud-room-dims-badge').textContent =
-        `${room.name} : L ${Number(room.L).toFixed(2)}m × l ${Number(room.W).toFixed(2)}m × H ${Number(room.H).toFixed(2)}m`;
-
-      build3DTimelineBars();
-      update3DHudMetrics();
-      rebuild3DRoomGeometry();
-      renderAnimBottomPanels();
+      document.getElementById('hud-room-dims-badge').textContent = `${room.name} : L ${Number(room.L).toFixed(2)}m × l ${Number(room.W).toFixed(2)}m × H ${Number(room.H).toFixed(2)}m`;
+      build3DTimelineBars(); update3DHudMetrics(); rebuild3DRoomGeometry(); renderAnimBottomPanels();
     }
-
     function build3DTimelineBars() {
-      const container = document.getElementById('anim-timeline-bars');
-      container.innerHTML = '';
+      const container = document.getElementById('anim-timeline-bars'); container.innerHTML = '';
       EIGHT_STAGES.forEach((st, idx) => {
         const bar = document.createElement('div');
-        const done = idx < threeCtx.stageIndex;
-        const cur = idx === threeCtx.stageIndex;
-        bar.className = 'h-full flex-1 rounded-full bg-slate-700 overflow-hidden';
-        bar.title = st.lot;
-        bar.onclick = () => {
-          threeCtx.stageIndex = idx;
-          threeCtx.stageProgress = 0.65;
-          build3DTimelineBars();
-          update3DHudMetrics();
-          rebuild3DRoomGeometry();
-        };
+        bar.className = 'h-full flex-1 rounded-full bg-slate-700 overflow-hidden'; bar.title = st.lot;
+        bar.onclick = () => { threeCtx.stageIndex = idx; threeCtx.stageProgress = 0.65; build3DTimelineBars(); update3DHudMetrics(); rebuild3DRoomGeometry(); };
         const fill = document.createElement('div');
-        fill.className = `h-full ${done ? 'bg-emerald-500' : cur ? 'bg-amber-500' : 'bg-transparent'}`;
-        fill.style.width = done ? '100%' : cur ? `${Math.round(threeCtx.stageProgress * 100)}%` : '0%';
-        bar.appendChild(fill);
-        container.appendChild(bar);
+        fill.className = `h-full ${idx < threeCtx.stageIndex ? 'bg-emerald-500' : idx === threeCtx.stageIndex ? 'bg-amber-500' : 'bg-transparent'}`;
+        fill.style.width = idx < threeCtx.stageIndex ? '100%' : idx === threeCtx.stageIndex ? `${Math.round(threeCtx.stageProgress * 100)}%` : '0%';
+        bar.appendChild(fill); container.appendChild(bar);
       });
     }
-
     function update3DHudMetrics() {
       const room = currentProject.rooms[threeCtx.selectedRoomIdx] || currentProject.rooms[0];
       const st = EIGHT_STAGES[threeCtx.stageIndex];
-      const globalTotals = computeGlobalTotals();
-
-      const ratioRoom = Math.max(0.08, Math.min(0.45, (room.L * room.W) / Math.max(20, currentProject.client.totalSqm || 110)));
-      const roomTotalHours = Math.max(8, Math.round(globalTotals.totalHours * ratioRoom));
-      const roomTotalMo = globalTotals.totalMo * ratioRoom;
-      const roomTotalMat = globalTotals.totalMat * ratioRoom;
-
+      const g = computeGlobalTotals();
+      const ratio = Math.max(0.08, Math.min(0.45, (room.L * room.W) / Math.max(20, currentProject.client.totalSqm || 110)));
       const fraction = (threeCtx.stageIndex + Math.max(0.1, threeCtx.stageProgress)) / EIGHT_STAGES.length;
-      const curHours = roomTotalHours * fraction;
-      const curDay = Math.max(1, Math.ceil(curHours / 8));
-      const curMo = roomTotalMo * fraction;
-      const curMat = roomTotalMat * fraction;
-
+      const curHours = Math.max(8, Math.round(g.totalHours * ratio)) * fraction;
+      const curMo = g.totalMo * ratio * fraction, curMat = g.totalMat * ratio * fraction;
       document.getElementById('hud-stage-idx').textContent = `${threeCtx.stageIndex + 1}/${EIGHT_STAGES.length}`;
       document.getElementById('hud-stage-lot').textContent = st.lot;
       document.getElementById('hud-stage-desc').textContent = st.desc;
-      document.getElementById('hud-chrono-days').textContent = `Jour ${curDay} — ${curHours.toFixed(1)} h`;
+      document.getElementById('hud-chrono-days').textContent = `Jour ${Math.max(1, Math.ceil(curHours / 8))} — ${curHours.toFixed(1)} h`;
       document.getElementById('hud-cost-mo').textContent = formatEuro(curMo);
       document.getElementById('hud-cost-mat').textContent = formatEuro(curMat);
       document.getElementById('hud-cost-room').textContent = formatEuro(curMo + curMat);
-      document.getElementById('hud-cost-global').textContent = `${formatEuro(globalTotals.totalHt)} HT`;
+      document.getElementById('hud-cost-global').textContent = `${formatEuro(g.totalHt)} HT`;
       document.getElementById('hud-materials-legend').textContent = `Matériaux : ${st.materials}`;
       document.getElementById('anim-timeline-caption').textContent = `${st.lot} — ${st.desc}`;
     }
-
     function renderAnimBottomPanels() {
       const room = currentProject.rooms[threeCtx.selectedRoomIdx] || currentProject.rooms[0];
       const keyword = room.name.split(' ')[0].toLowerCase();
       const matchingTasks = [];
-      currentProject.trades.forEach(tr => {
-        tr.tasks.forEach(tk => {
-          if (tk.roomName.toLowerCase().includes(keyword) || tk.roomName.toLowerCase().includes('ensemble')) {
-            matchingTasks.push({ lot: tr.name, ...tk });
-          }
-        });
-      });
-
-      const tasksBox = document.getElementById('anim-room-tasks-summary');
-      tasksBox.innerHTML = matchingTasks.slice(0, 10).map(t => `
-        <div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
-          <div>
-            <span class="font-bold text-amber-700">${t.lot} : </span>
-            <span class="text-slate-700">${t.desc}</span>
-          </div>
-          <span class="font-bold text-slate-900 whitespace-nowrap">${formatEuro((Number(t.moCost) || 0) + (Number(t.matCost) || 0))}</span>
-        </div>
-      `).join('') || '<div class="text-slate-400">Aucune tâche spécifique filtrée pour cette pièce.</div>';
-
-      const choicesBox = document.getElementById('anim-room-choices-summary');
-      choicesBox.innerHTML = currentProject.clientChoices.map(ch => `
-        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-          ${ch.imageUrl ? `<img src="${ch.imageUrl}" class="w-full h-20 object-cover" />` : ''}
-          <div class="p-1.5 text-[10px] font-bold text-slate-700 truncate">${ch.title}</div>
-        </div>
-      `).join('');
+      currentProject.trades.forEach(tr => tr.tasks.forEach(tk => { if (tk.roomName.toLowerCase().includes(keyword) || tk.roomName.toLowerCase().includes('ensemble')) matchingTasks.push({ lot: tr.name, ...tk }); }));
+      document.getElementById('anim-room-tasks-summary').innerHTML = matchingTasks.slice(0, 10).map(t => `<div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200"><div><span class="font-bold text-amber-700">${t.lot} : </span><span class="text-slate-700">${t.desc}</span></div><span class="font-bold text-slate-900 whitespace-nowrap">${formatEuro((Number(t.moCost) || 0) + (Number(t.matCost) || 0))}</span></div>`).join('') || '<div class="text-slate-400">Aucune tâche spécifique filtrée.</div>';
+      document.getElementById('anim-room-choices-summary').innerHTML = currentProject.clientChoices.map(ch => `<div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">${ch.imageUrl ? `<img src="${ch.imageUrl}" class="w-full h-20 object-cover" />` : ''}<div class="p-1.5 text-[10px] font-bold text-slate-700 truncate">${ch.title}</div></div>`).join('');
     }
-
     function threeAnimationLoop(ts) {
       if (!threeCtx.lastTime) threeCtx.lastTime = ts;
-      const dt = (ts - threeCtx.lastTime) / 1000;
-      threeCtx.lastTime = ts;
-
+      const dt = (ts - threeCtx.lastTime) / 1000; threeCtx.lastTime = ts;
       if (currentTab === 4 && threeCtx.initialized) {
         if (threeCtx.isPlaying) {
           threeCtx.stageProgress += (dt * threeCtx.speed) / 2.5;
-          if (!threeCtx.isDragging) {
-            threeCtx.spherical.theta += dt * 0.14 * threeCtx.speed;
-            updateCameraPosition();
-          }
+          if (!threeCtx.isDragging) { threeCtx.spherical.theta += dt * 0.14 * threeCtx.speed; updateCameraPosition(); }
           if (threeCtx.stageProgress >= 1) {
-            if (threeCtx.stageIndex < EIGHT_STAGES.length - 1) {
-              threeCtx.stageIndex++;
-              threeCtx.stageProgress = 0;
-              rebuild3DRoomGeometry();
-            } else {
-              threeCtx.stageProgress = 1;
-              threeCtx.isPlaying = false;
-              document.getElementById('lbl-3d-play').textContent = '▶ Relancer la vidéo 3D';
-              if (isWebmRec) stopWebmRecording();
-              showToast('Animation 3D de la pièce terminée', 'success');
-            }
+            if (threeCtx.stageIndex < EIGHT_STAGES.length - 1) { threeCtx.stageIndex++; threeCtx.stageProgress = 0; rebuild3DRoomGeometry(); }
+            else { threeCtx.stageProgress = 1; threeCtx.isPlaying = false; document.getElementById('lbl-3d-play').textContent = '▶ Relancer la vidéo 3D'; if (isWebmRec) stopWebmRecording(); }
           }
-          build3DTimelineBars();
-          update3DHudMetrics();
+          build3DTimelineBars(); update3DHudMetrics();
         }
         threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
       }
       requestAnimationFrame(threeAnimationLoop);
     }
-
     function toggle3DPlay() {
-      if (!threeCtx.isPlaying && threeCtx.stageIndex >= EIGHT_STAGES.length - 1 && threeCtx.stageProgress >= 1) {
-        threeCtx.stageIndex = 0;
-        threeCtx.stageProgress = 0;
-        rebuild3DRoomGeometry();
-      }
-      threeCtx.isPlaying = !threeCtx.isPlaying;
-      threeCtx.lastTime = performance.now();
+      if (!threeCtx.isPlaying && threeCtx.stageIndex >= EIGHT_STAGES.length - 1 && threeCtx.stageProgress >= 1) { threeCtx.stageIndex = 0; threeCtx.stageProgress = 0; rebuild3DRoomGeometry(); }
+      threeCtx.isPlaying = !threeCtx.isPlaying; threeCtx.lastTime = performance.now();
       document.getElementById('lbl-3d-play').textContent = threeCtx.isPlaying ? '⏸ Pause' : '▶ Lancer la vidéo 3D';
     }
-
-    function restart3DAnim() {
-      threeCtx.stageIndex = 0;
-      threeCtx.stageProgress = 0;
-      threeCtx.isPlaying = true;
-      threeCtx.lastTime = performance.now();
-      document.getElementById('lbl-3d-play').textContent = '⏸ Pause';
-      rebuild3DRoomGeometry();
-      build3DTimelineBars();
-      update3DHudMetrics();
-    }
-
-    function prev3DStage() {
-      if (threeCtx.stageIndex > 0) threeCtx.stageIndex--;
-      threeCtx.stageProgress = 0.65;
-      rebuild3DRoomGeometry();
-      build3DTimelineBars();
-      update3DHudMetrics();
-    }
-
-    function next3DStage() {
-      if (threeCtx.stageIndex < EIGHT_STAGES.length - 1) threeCtx.stageIndex++;
-      threeCtx.stageProgress = 0.65;
-      rebuild3DRoomGeometry();
-      build3DTimelineBars();
-      update3DHudMetrics();
-    }
-
+    function restart3DAnim() { threeCtx.stageIndex = 0; threeCtx.stageProgress = 0; threeCtx.isPlaying = true; threeCtx.lastTime = performance.now(); document.getElementById('lbl-3d-play').textContent = '⏸ Pause'; rebuild3DRoomGeometry(); build3DTimelineBars(); update3DHudMetrics(); }
+    function prev3DStage() { if (threeCtx.stageIndex > 0) threeCtx.stageIndex--; threeCtx.stageProgress = 0.65; rebuild3DRoomGeometry(); build3DTimelineBars(); update3DHudMetrics(); }
+    function next3DStage() { if (threeCtx.stageIndex < EIGHT_STAGES.length - 1) threeCtx.stageIndex++; threeCtx.stageProgress = 0.65; rebuild3DRoomGeometry(); build3DTimelineBars(); update3DHudMetrics(); }
     function setAnimSpeed(spd) {
       threeCtx.speed = spd;
-      document.querySelectorAll('.spd-btn').forEach(b => {
-        b.classList.remove('bg-amber-600', 'text-white');
-        b.classList.add('text-slate-300');
-      });
-      const active = document.getElementById(`spd-${spd}`);
-      if (active) {
-        active.classList.add('bg-amber-600', 'text-white');
-        active.classList.remove('text-slate-300');
-      }
+      document.querySelectorAll('.spd-btn').forEach(b => { b.classList.remove('bg-amber-600', 'text-white'); b.classList.add('text-slate-300'); });
+      const active = document.getElementById(`spd-${spd}`); if (active) { active.classList.add('bg-amber-600', 'text-white'); active.classList.remove('text-slate-300'); }
     }
-
     function toggleFullscreenStage() {
       const wrap = document.getElementById('video-stage-wrapper');
-      if (!document.fullscreenElement) {
-        wrap.requestFullscreen().catch(() => showToast('Plein écran non autorisé', 'warning'));
-      } else {
-        document.exitFullscreen();
-      }
+      if (!document.fullscreenElement) wrap.requestFullscreen().catch(() => showToast('Plein écran non autorisé', 'warning')); else document.exitFullscreen();
     }
-
-    function toggleWebmRecording() {
-      if (isWebmRec) stopWebmRecording();
-      else startWebmRecording();
-    }
-
+    function toggleWebmRecording() { if (isWebmRec) stopWebmRecording(); else startWebmRecording(); }
     function startWebmRecording() {
       try {
-        const canvasEl = document.getElementById('threejs-canvas');
-        const stream = canvasEl.captureStream(30);
-        webmChunks = [];
-        webmRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const stream = document.getElementById('threejs-canvas').captureStream(30);
+        webmChunks = []; webmRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
         webmRecorder.ondataavailable = e => { if (e.data.size > 0) webmChunks.push(e.data); };
         webmRecorder.onstop = () => {
-          const blob = new Blob(webmChunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `Devis_${currentProject.client.devisNumber.replace('/', '-')}_Animation3D.webm`;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('Vidéo 3D téléchargée (.webm)', 'success');
+          const url = URL.createObjectURL(new Blob(webmChunks, { type: 'video/webm' }));
+          const a = document.createElement('a'); a.href = url; a.download = `Devis_${currentProject.client.devisNumber.replace('/', '-')}_Animation3D.webm`; a.click();
+          URL.revokeObjectURL(url); showToast('Vidéo 3D téléchargée (.webm)', 'success');
         };
-        webmRecorder.start();
-        isWebmRec = true;
-        document.getElementById('rec-dot').classList.add('animate-ping');
-        document.getElementById('rec-text').textContent = 'Stop & Télécharger';
-        restart3DAnim();
-      } catch (err) {
-        showToast('Enregistrement vidéo non supporté sur ce navigateur', 'warning');
-      }
+        webmRecorder.start(); isWebmRec = true;
+        document.getElementById('rec-dot').classList.add('animate-ping'); document.getElementById('rec-text').textContent = 'Stop & Télécharger'; restart3DAnim();
+      } catch (err) { showToast('Enregistrement vidéo non supporté sur ce navigateur', 'warning'); }
     }
-
     function stopWebmRecording() {
-      if (webmRecorder && isWebmRec) {
-        webmRecorder.stop();
-        isWebmRec = false;
-        document.getElementById('rec-dot').classList.remove('animate-ping');
-        document.getElementById('rec-text').textContent = 'Enregistrer vidéo (.webm)';
-      }
+      if (webmRecorder && isWebmRec) { webmRecorder.stop(); isWebmRec = false; document.getElementById('rec-dot').classList.remove('animate-ping'); document.getElementById('rec-text').textContent = 'Enregistrer vidéo (.webm)'; }
     }
 
     // =========================================================================
@@ -3080,3 +2303,4 @@ Assurance décennale obligatoire souscrite auprès de la compagnie d’assurance
   </script>
 </body>
 </html>
+
